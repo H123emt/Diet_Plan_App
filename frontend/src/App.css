@@ -1,0 +1,68 @@
+@import url('https://fonts.googleapis.com/css2?family=Madimi+One&family=Roboto:ital,wght@0,100..900;1,100..900&display=swap');
+@import url('https://fonts.googleapis.com/css2?family=Amiri+Quran&family=Madimi+One&family=Roboto:ital,wght@0,100..900;1,100..900&display=swap');
+@import url('https://fonts.googleapis.com/css2?family=Itim&display=swap');
+@import url('https://fonts.googleapis.com/css2?family=Inter:ital,opsz,wght@0,14..32,100..900;1,14..32,100..900&family=Itim&display=swap');
+:root {
+  --red: #cc2405;
+  --orange: #dc914a;
+  --gray: #a69a82;
+}
+
+
+body {
+  background-color: #fef1e1;
+}
+
+.main-page {
+  width: 80vw;
+  /* margin: 30px auto 0 auto; */
+  /* background: #ffe0e0; */
+}
+
+.t-1 {
+  font-family: "Madimi One", sans-serif;
+  font-weight: 400;
+  font-style: normal;
+}
+
+.t-2 {
+  font-family: "Amiri Quran", serif;
+  font-weight: 400;
+  font-style: normal;
+}
+
+.t-3{
+  font-family: "Itim", cursive;
+  font-weight: 400;
+  font-style: normal;
+}
+
+.t-4{
+  font-family: "Inter", sans-serif;
+  font-optical-sizing: auto;
+  font-style: normal;
+}
+
+.bg-red{
+  background-color: var(--red);
+}
+
+.bg-orange{
+  background-color: var(--orange);
+}
+
+.bg-gray{
+  background-color: var(--gray);
+}
+
+.t-red{
+  color: var(--red);
+}
+
+.t-orange{
+  color: var(--orange);
+}
+
+.t-gray{
+  color: var(--gray);
+}
