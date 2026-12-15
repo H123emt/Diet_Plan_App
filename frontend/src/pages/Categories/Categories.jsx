@@ -989,13 +989,13 @@ const Categories = () => {
   };
 
   return (
-    <div className="min-h-screen bg-gradient-to-br from-[#FEF1E1] to-white">
+    <div className="min-h-screen">
       {/* Hero Section */}
       <motion.div 
         initial={{ opacity: 0, y: -20 }}
         animate={{ opacity: 1, y: 0 }}
         transition={{ duration: 0.8 }}
-        className="relative overflow-hidden bg-gradient-to-r from-[#FEF1E1] to-[#FFEDD5] py-16 px-4 sm:px-6 lg:px-8"
+        className="relative overflow-hidden py-16 px-4 sm:px-6 lg:px-8"
       >
         <div className="relative max-w-7xl mx-auto">
           <div className="text-center">
