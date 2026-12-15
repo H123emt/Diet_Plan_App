@@ -13,6 +13,10 @@ import {
   Flame,
   Zap,
   Apple,
+  Droplets,
+  Scale,
+  Plus,
+  X,
 } from "lucide-react";
 
 const NutritionDashboard = () => {
@@ -20,8 +24,16 @@ const NutritionDashboard = () => {
   const [dashboardData, setDashboardData] = useState(null);
   const [loading, setLoading] = useState(true);
   const [selectedPeriod, setSelectedPeriod] = useState("today"); // today, week, month
+  const [progressHistory, setProgressHistory] = useState([]);
+  const [weightInput, setWeightInput] = useState("");
+  const [waterGlasses, setWaterGlasses] = useState(0);
+  const [savingProgress, setSavingProgress] = useState(false);
+  const [logModalOpen, setLogModalOpen] = useState(false);
+  const [foodsList, setFoodsList] = useState([]);
+  const [logForm, setLogForm] = useState({ mealType: "snack", foodId: "", quantity: 1 });
 
   const API_URL = `${import.meta.env.VITE_BASE_URL}/api/intake`;
+  const PROGRESS_URL = `${import.meta.env.VITE_BASE_URL}/api/progress`;
 
   // Get token from userInfo
   const getToken = () => {
@@ -58,10 +70,75 @@ const NutritionDashboard = () => {
       if (response.data.success) {
         setDashboardData(response.data.data);
       }
+      const progRes = await axios.get(PROGRESS_URL, {
+        headers: { Authorization: `Bearer ${token}` },
+      });
+      if (progRes.data.success) {
+        const logs = progRes.data.data || [];
+        setProgressHistory(logs);
+        const todayStr = new Date().toDateString();
+        const todayLog = logs.find((l) => new Date(l.date).toDateString() === todayStr);
+        if (todayLog) {
+          if (todayLog.weight) setWeightInput(String(todayLog.weight));
+          setWaterGlasses(todayLog.waterGlasses || 0);
+        }
+      }
     } catch (error) {
       console.error("Error fetching dashboard data:", error);
     } finally {
       setLoading(false);
+    }
+  };
+
+  const handleSaveProgress = async (nextWater = waterGlasses) => {
+    try {
+      setSavingProgress(true);
+      const token = getToken();
+      if (!token) return;
+      await axios.post(
+        PROGRESS_URL,
+        { weight: weightInput || undefined, waterGlasses: nextWater },
+        { headers: { Authorization: `Bearer ${token}` } }
+      );
+      setWaterGlasses(nextWater);
+    } catch (err) {
+      console.error("Error saving progress:", err);
+    } finally {
+      setSavingProgress(false);
+    }
+  };
+
+  const openLogModal = async () => {
+    setLogModalOpen(true);
+    if (foodsList.length === 0) {
+      try {
+        const res = await axios.get(`${import.meta.env.VITE_BASE_URL}/api/foods`);
+        if (res.data.success) setFoodsList(res.data.data || []);
+      } catch (err) {
+        console.error("Error loading foods:", err);
+      }
+    }
+  };
+
+  const handleLogFood = async (e) => {
+    e.preventDefault();
+    if (!logForm.foodId) return;
+    try {
+      const token = getToken();
+      await axios.post(
+        `${API_URL}/record`,
+        {
+          mealType: logForm.mealType,
+          foodId: logForm.foodId,
+          quantity: Number(logForm.quantity) || 1,
+          consumed: true,
+        },
+        { headers: { Authorization: `Bearer ${token}` } }
+      );
+      setLogModalOpen(false);
+      fetchDashboardData();
+    } catch (err) {
+      console.error("Error logging food:", err);
     }
   };
 
@@ -77,7 +154,7 @@ const NutritionDashboard = () => {
     return "bg-red-500";
   };
 
-  if (loading) {
+  if (loading && !dashboardData) {
     return (
       <div className="min-h-screen bg-gradient-to-br from-[#FBEBEB] to-[#F5D0D0] flex items-center justify-center">
         <Loader2 className="w-8 h-8 animate-spin text-[#CB3432]" />
@@ -116,10 +193,87 @@ const NutritionDashboard = () => {
             <ArrowLeft className="w-5 h-5" />
             Back to Profile
           </button>
-          <h1 className="text-4xl font-bold text-gray-900 mb-2">
-            Nutrition Dashboard
-          </h1>
-          <p className="text-gray-600">Track your daily nutritional intake and progress</p>
+          <div className="flex flex-wrap items-center justify-between gap-4">
+            <div>
+              <h1 className="text-4xl font-bold text-gray-900 mb-2">
+                Nutrition Dashboard
+              </h1>
+              <p className="text-gray-600">Track your daily nutritional intake and progress</p>
+            </div>
+            <div className="flex items-center gap-3">
+              <div className="bg-white px-4 py-2 rounded-xl shadow border border-red-100 flex items-center gap-2">
+                <Flame className="w-5 h-5 text-[#CB3432]" />
+                <span className="font-bold text-gray-900">{stats.currentStreak || 0}</span>
+                <span className="text-xs text-gray-600">day streak</span>
+              </div>
+              <button
+                onClick={openLogModal}
+                className="px-4 py-2 bg-[#CB3432] text-white rounded-xl font-semibold shadow hover:bg-[#b02b29] transition-colors flex items-center gap-1.5 text-sm"
+              >
+                <Plus className="w-4 h-4" />
+                Log Food
+              </button>
+            </div>
+          </div>
+        </div>
+
+        {/* Weight & Water Quick Tracker */}
+        <div className="grid grid-cols-1 md:grid-cols-2 gap-6 mb-8">
+          <div className="bg-white rounded-xl shadow-lg p-5 flex items-center justify-between gap-4">
+            <div className="flex items-center gap-3">
+              <div className="bg-blue-100 p-3 rounded-lg">
+                <Droplets className="w-6 h-6 text-blue-600" />
+              </div>
+              <div>
+                <p className="text-sm font-semibold text-gray-700">Water Intake Today</p>
+                <p className="text-xl font-bold text-gray-900">{waterGlasses} / 8 glasses</p>
+              </div>
+            </div>
+            <div className="flex items-center gap-2">
+              <button
+                onClick={() => handleSaveProgress(Math.max(0, waterGlasses - 1))}
+                className="px-3 py-1.5 bg-gray-100 rounded-lg font-bold hover:bg-gray-200"
+              >
+                -
+              </button>
+              <button
+                onClick={() => handleSaveProgress(waterGlasses + 1)}
+                className="px-3 py-1.5 bg-[#CB3432] text-white rounded-lg font-bold hover:bg-[#b02b29]"
+              >
+                +
+              </button>
+            </div>
+          </div>
+
+          <div className="bg-white rounded-xl shadow-lg p-5 flex items-center justify-between gap-4">
+            <div className="flex items-center gap-3">
+              <div className="bg-red-100 p-3 rounded-lg">
+                <Scale className="w-6 h-6 text-[#CB3432]" />
+              </div>
+              <div>
+                <p className="text-sm font-semibold text-gray-700">Weight Check-in (kg)</p>
+                <p className="text-xs text-gray-500">
+                  {progressHistory.length} logs in last 30 days
+                </p>
+              </div>
+            </div>
+            <div className="flex items-center gap-2">
+              <input
+                type="number"
+                value={weightInput}
+                onChange={(e) => setWeightInput(e.target.value)}
+                placeholder="kg"
+                className="w-20 px-3 py-1.5 border border-gray-300 rounded-lg text-sm focus:border-[#CB3432] focus:outline-none"
+              />
+              <button
+                onClick={() => handleSaveProgress(waterGlasses)}
+                disabled={savingProgress}
+                className="px-3 py-1.5 bg-[#CB3432] text-white text-sm font-semibold rounded-lg hover:bg-[#b02b29]"
+              >
+                Save
+              </button>
+            </div>
+          </div>
         </div>
 
         {/* Period Selector */}
@@ -717,6 +871,68 @@ const NutritionDashboard = () => {
           </div>
         )}
       </div>
+
+      {/* Quick Log Food Modal */}
+      {logModalOpen && (
+        <div className="fixed inset-0 bg-black/50 flex items-center justify-center z-50 p-4">
+          <div className="bg-white rounded-xl p-6 max-w-md w-full shadow-xl">
+            <div className="flex items-center justify-between mb-4">
+              <h3 className="text-xl font-bold text-gray-900">Log Food Intake</h3>
+              <button onClick={() => setLogModalOpen(false)} className="text-gray-500 hover:text-gray-700">
+                <X className="w-5 h-5" />
+              </button>
+            </div>
+            <form onSubmit={handleLogFood} className="space-y-4">
+              <div>
+                <label className="block text-sm font-semibold text-gray-700 mb-1">Meal</label>
+                <select
+                  value={logForm.mealType}
+                  onChange={(e) => setLogForm({ ...logForm, mealType: e.target.value })}
+                  className="w-full px-3 py-2 border border-gray-300 rounded-lg"
+                >
+                  <option value="breakfast">Breakfast</option>
+                  <option value="lunch">Lunch</option>
+                  <option value="snack">Snack</option>
+                  <option value="dinner">Dinner</option>
+                </select>
+              </div>
+              <div>
+                <label className="block text-sm font-semibold text-gray-700 mb-1">Food</label>
+                <select
+                  value={logForm.foodId}
+                  onChange={(e) => setLogForm({ ...logForm, foodId: e.target.value })}
+                  required
+                  className="w-full px-3 py-2 border border-gray-300 rounded-lg"
+                >
+                  <option value="">Select a food...</option>
+                  {foodsList.map((f) => (
+                    <option key={f._id} value={f._id}>
+                      {f.name} ({f.nutrients?.calories || 0} cal)
+                    </option>
+                  ))}
+                </select>
+              </div>
+              <div>
+                <label className="block text-sm font-semibold text-gray-700 mb-1">Servings</label>
+                <input
+                  type="number"
+                  min="0.5"
+                  step="0.5"
+                  value={logForm.quantity}
+                  onChange={(e) => setLogForm({ ...logForm, quantity: e.target.value })}
+                  className="w-full px-3 py-2 border border-gray-300 rounded-lg"
+                />
+              </div>
+              <button
+                type="submit"
+                className="w-full py-2.5 bg-[#CB3432] text-white font-semibold rounded-lg hover:bg-[#b02b29]"
+              >
+                Save Intake
+              </button>
+            </form>
+          </div>
+        </div>
+      )}
     </div>
   );
 };

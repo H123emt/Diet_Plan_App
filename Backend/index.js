@@ -10,6 +10,7 @@ import foodRoutes from "./routes/foodRoutes.js";
 import adminRoutes from "./routes/adminRoute.js";
 import mealPlanRoutes from "./routes/mealPlanRoutes.js";
 import intakeRoutes from "./routes/intakeRoutes.js";
+import progressRoutes from "./routes/progressRoutes.js";
 import fetch from "node-fetch";
 dotenv.config();
 connectDB();
@@ -71,6 +72,7 @@ app.use("/api/foods", foodRoutes);
 app.use("/api/admin", adminRoutes);
 app.use("/api/meal-plans", mealPlanRoutes);
 app.use("/api/intake", intakeRoutes);
+app.use("/api/progress", progressRoutes);
 
 
 

@@ -16,6 +16,21 @@ const mealPlanSchema = new mongoose.Schema(
       type: Date,
       required: true,
     },
+    duration: {
+      type: String,
+      enum: ["weekly", "monthly", "quarterly", "annually"],
+      default: "weekly",
+    },
+    weeksCount: {
+      type: Number,
+      default: 1,
+    },
+    endDate: {
+      type: Date,
+    },
+    planGroupId: {
+      type: String,
+    },
     meals: {
       monday: {
         breakfast: [

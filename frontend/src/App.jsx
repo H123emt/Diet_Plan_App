@@ -24,6 +24,7 @@ import MealPlanCalendar from "./pages/UserDashbord/MealPlanCalendar";
 import DayMealPlan from "./pages/UserDashbord/DayMealPlan";
 import NutritionDashboard from "./pages/UserDashbord/NutritionDashboard";
 import MyPlans from "./pages/UserDashbord/MyPlans";
+import CustomPlanBuilder from "./pages/UserDashbord/CustomPlanBuilder";
 
 
 function App() {
@@ -54,6 +55,7 @@ function App() {
   <Route path="/userprofile" element={<UserProfile />} />
   <Route path="/plans" element={<MyPlans />} />
   <Route path="/plans/select" element={<PlanCalendar />} />
+  <Route path="/plan/create" element={<CustomPlanBuilder />} />
   <Route path="/plan/:planType" element={<MealPlanCalendar />} />
   <Route path="/plan/:planType/day/:day" element={<DayMealPlan />} />
   <Route path="/dashboard" element={<NutritionDashboard />} />

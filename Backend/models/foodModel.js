@@ -47,6 +47,22 @@ const foodSchema = new mongoose.Schema(
         ref: "Disease",
       },
     ],
+    recommendedForDiseases: [
+      {
+        type: mongoose.Schema.Types.ObjectId,
+        ref: "Disease",
+      },
+    ],
+    avoidForDiseases: [
+      {
+        type: mongoose.Schema.Types.ObjectId,
+        ref: "Disease",
+      },
+    ],
+    allergens: [{ type: String }],
+    servingSize: { type: String, default: "1 serving" },
+    prepTimeMinutes: { type: Number, default: 15 },
+    recipeSteps: [{ type: String }],
     location: String,
   },
   { timestamps: true }

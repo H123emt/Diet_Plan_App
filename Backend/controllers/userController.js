@@ -187,8 +187,23 @@ export const updateProfile = async (req, res) => {
 
   try {
     const userId = req.user.id;
-    const { name, gender, age, weight, height, foodType, avoidFood, disease, dailyBudget, profileSetupComplete } =
-      req.body;
+    const {
+      name,
+      gender,
+      age,
+      weight,
+      height,
+      foodType,
+      avoidFood,
+      disease,
+      dailyBudget,
+      activityLevel,
+      targetWeight,
+      allergies,
+      dietaryStyle,
+      reminders,
+      profileSetupComplete,
+    } = req.body;
 
     const user = await User.findById(userId);
     if (!user) return res.status(404).json({ message: "User not found" });
@@ -200,6 +215,15 @@ export const updateProfile = async (req, res) => {
     if (height !== undefined) user.height = Number(height);
     if (foodType !== undefined) user.foodType = foodType;
     if (dailyBudget !== undefined) user.dailyBudget = Number(dailyBudget);
+    if (activityLevel !== undefined) user.activityLevel = activityLevel;
+    if (targetWeight !== undefined && targetWeight !== "") user.targetWeight = Number(targetWeight);
+    if (dietaryStyle !== undefined) user.dietaryStyle = dietaryStyle;
+    if (allergies !== undefined) {
+      user.allergies = typeof allergies === "string" ? JSON.parse(allergies) : allergies;
+    }
+    if (reminders !== undefined) {
+      user.reminders = typeof reminders === "string" ? JSON.parse(reminders) : reminders;
+    }
     if (profileSetupComplete !== undefined) {
       user.profileSetupComplete = profileSetupComplete === "true" || profileSetupComplete === true;
     }

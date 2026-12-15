@@ -41,6 +41,10 @@ const ProfileSetup = ({ onComplete, onClose }) => {
     height: "",
     foodType: "",
     dailyBudget: "",
+    activityLevel: "moderate",
+    targetWeight: "",
+    dietaryStyle: "standard",
+    allergies: [],
     avoidFood: [],
     disease: [],
   });
@@ -136,6 +140,10 @@ const ProfileSetup = ({ onComplete, onClose }) => {
       formDataToSend.append("height", formData.height);
       formDataToSend.append("foodType", formData.foodType);
       formDataToSend.append("dailyBudget", formData.dailyBudget);
+      formDataToSend.append("activityLevel", formData.activityLevel);
+      if (formData.targetWeight) formDataToSend.append("targetWeight", formData.targetWeight);
+      formDataToSend.append("dietaryStyle", formData.dietaryStyle);
+      formDataToSend.append("allergies", JSON.stringify(formData.allergies));
       formDataToSend.append("avoidFood", JSON.stringify(formData.avoidFood));
       formDataToSend.append("disease", JSON.stringify(formData.disease));
       formDataToSend.append("profileSetupComplete", "true");
@@ -322,6 +330,89 @@ const ProfileSetup = ({ onComplete, onClose }) => {
                           {type === "veg" ? "Vegetarian" : type === "non-veg" ? "Non-Vegetarian" : "Eggetarian"}
                         </button>
                       ))}
+                    </div>
+                  </div>
+
+                  {/* Activity Level & Target Weight */}
+                  <div>
+                    <label className="block text-sm font-semibold text-gray-700 mb-2">
+                      Activity Level
+                    </label>
+                    <select
+                      name="activityLevel"
+                      value={formData.activityLevel}
+                      onChange={handleChange}
+                      className="w-full px-4 py-3 bg-white rounded-lg border-2 border-gray-200 focus:border-[#CB3432] focus:outline-none transition-colors"
+                    >
+                      <option value="sedentary">Sedentary (Desk job, little exercise)</option>
+                      <option value="light">Lightly Active (1–3 days/week)</option>
+                      <option value="moderate">Moderately Active (3–5 days/week)</option>
+                      <option value="active">Very Active (6–7 days/week)</option>
+                      <option value="very_active">Athlete / Physical job</option>
+                    </select>
+                  </div>
+
+                  <div>
+                    <label className="block text-sm font-semibold text-gray-700 mb-2">
+                      Target Weight (kg, optional)
+                    </label>
+                    <input
+                      type="number"
+                      name="targetWeight"
+                      value={formData.targetWeight}
+                      onChange={handleChange}
+                      placeholder="e.g. 65"
+                      min="1"
+                      className="w-full px-4 py-3 bg-white rounded-lg border-2 border-gray-200 focus:border-[#CB3432] focus:outline-none transition-colors"
+                    />
+                  </div>
+
+                  {/* Dietary Style */}
+                  <div className="md:col-span-2">
+                    <label className="block text-sm font-semibold text-gray-700 mb-2">
+                      Dietary Style & Allergies
+                    </label>
+                    <div className="flex flex-wrap gap-2 mb-3">
+                      {["standard", "high-protein", "keto", "vegan", "jain"].map((style) => (
+                        <button
+                          key={style}
+                          type="button"
+                          onClick={() => setFormData({ ...formData, dietaryStyle: style })}
+                          className={`px-3 py-1.5 rounded-full text-xs font-semibold capitalize transition-all ${
+                            formData.dietaryStyle === style
+                              ? "bg-[#CB3432] text-white"
+                              : "bg-white text-gray-700 border border-gray-300 hover:border-[#CB3432]"
+                          }`}
+                        >
+                          {style}
+                        </button>
+                      ))}
+                    </div>
+                    <div className="flex flex-wrap gap-2">
+                      {["nuts", "dairy", "gluten", "soy", "eggs", "seafood"].map((allergy) => {
+                        const active = formData.allergies.includes(allergy);
+                        return (
+                          <button
+                            key={allergy}
+                            type="button"
+                            onClick={() =>
+                              setFormData((prev) => ({
+                                ...prev,
+                                allergies: active
+                                  ? prev.allergies.filter((a) => a !== allergy)
+                                  : [...prev.allergies, allergy],
+                              }))
+                            }
+                            className={`px-3 py-1 rounded-lg text-xs font-medium capitalize transition-all ${
+                              active
+                                ? "bg-red-100 text-[#CB3432] border border-[#CB3432]"
+                                : "bg-gray-100 text-gray-600 border border-transparent hover:border-gray-300"
+                            }`}
+                          >
+                            Allergy: {allergy}
+                          </button>
+                        );
+                      })}
                     </div>
                   </div>
                 </div>

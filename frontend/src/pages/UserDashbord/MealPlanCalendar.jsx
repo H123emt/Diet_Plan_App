@@ -2,14 +2,15 @@ import React, { useState, useEffect, useMemo } from "react";
 import { useParams, useNavigate, useLocation } from "react-router-dom";
 import axios from "axios";
 import { motion } from "framer-motion";
-import { Calendar, ChevronLeft, ChevronRight, UtensilsCrossed, Loader2, X, Trash2 } from "lucide-react";
+import { Calendar, ChevronLeft, ChevronRight, UtensilsCrossed, Loader2, X, Trash2, ShoppingCart, Check } from "lucide-react";
 
 const MealPlanCalendar = () => {
   const { planType } = useParams();
   const navigate = useNavigate();
   const location = useLocation();
   const [mealPlan, setMealPlan] = useState(null);
-  const [loading, setLoading] = useState(true);
+  const [loading, setLoading] = useState(false);
+  const [initialLoaded, setInitialLoaded] = useState(false);
   const [generating, setGenerating] = useState(false);
   
   // Get weekStartDate from navigation state if available
@@ -19,7 +20,12 @@ const MealPlanCalendar = () => {
   const [currentWeek, setCurrentWeek] = useState(initialWeek);
   const [onlySpecificFoods, setOnlySpecificFoods] = useState(false);
   const [specificFoodIds, setSpecificFoodIds] = useState([]);
+  const [duration, setDuration] = useState("weekly");
   const [showDeleteConfirm, setShowDeleteConfirm] = useState(false);
+  const [groceryModal, setGroceryModal] = useState(false);
+  const [groceryData, setGroceryData] = useState(null);
+  const [loadingGrocery, setLoadingGrocery] = useState(false);
+  const [checkedGrocery, setCheckedGrocery] = useState({});
 
   const API_URL = `${import.meta.env.VITE_BASE_URL}/api/meal-plans`;
   
@@ -124,6 +130,7 @@ const MealPlanCalendar = () => {
       setMealPlan(null);
     } finally {
       setLoading(false);
+      setInitialLoaded(true);
     }
   };
 
@@ -177,6 +184,7 @@ const MealPlanCalendar = () => {
         {
           planType,
           weekStartDate: weekStart.toISOString(),
+          duration,
           onlySpecificFoods,
           specificFoodIds: specificFoodIds.length > 0 ? specificFoodIds : undefined,
         },
@@ -189,8 +197,6 @@ const MealPlanCalendar = () => {
 
       if (response.data.success) {
         setMealPlan(response.data.data);
-        // Refresh the page data
-        await fetchMealPlan();
       }
     } catch (error) {
       console.error("Error generating meal plan:", error);
@@ -234,6 +240,25 @@ const MealPlanCalendar = () => {
     setCurrentWeek(new Date());
   };
 
+  const fetchGroceryList = async () => {
+    setGroceryModal(true);
+    setLoadingGrocery(true);
+    try {
+      const token = getToken();
+      const res = await axios.get(`${API_URL}/grocery-list`, {
+        params: { planType, weekStartDate: weekStart.toISOString() },
+        headers: { Authorization: `Bearer ${token}` },
+      });
+      if (res.data.success) {
+        setGroceryData(res.data.data);
+      }
+    } catch (err) {
+      console.error("Error fetching grocery list:", err);
+    } finally {
+      setLoadingGrocery(false);
+    }
+  };
+
   const getPlanTitle = () => {
     switch (planType) {
       case "weight-loss":
@@ -260,7 +285,7 @@ const MealPlanCalendar = () => {
     }
   };
 
-  if (loading) {
+  if (!initialLoaded && loading) {
     return (
       <div className="min-h-screen bg-gradient-to-br from-[#FBEBEB] to-[#F5D0D0] flex items-center justify-center">
         <Loader2 className="w-8 h-8 animate-spin text-[#CB3432]" />
@@ -282,13 +307,22 @@ const MealPlanCalendar = () => {
               Exit Plan
             </button>
             {mealPlan && (
-              <button
-                onClick={() => setShowDeleteConfirm(true)}
-                className="text-red-600 hover:text-red-700 transition-colors flex items-center gap-2"
-              >
-                <Trash2 className="w-5 h-5" />
-                Delete Plan
-              </button>
+              <div className="flex items-center gap-4">
+                <button
+                  onClick={fetchGroceryList}
+                  className="px-4 py-2 bg-[#CB3432] text-white rounded-lg hover:bg-[#b02b29] transition-colors flex items-center gap-2 text-sm font-semibold shadow-sm"
+                >
+                  <ShoppingCart className="w-4 h-4" />
+                  Grocery List
+                </button>
+                <button
+                  onClick={() => setShowDeleteConfirm(true)}
+                  className="text-red-600 hover:text-red-700 transition-colors flex items-center gap-2"
+                >
+                  <Trash2 className="w-5 h-5" />
+                  Delete Plan
+                </button>
+              </div>
             )}
           </div>
           <h1 className="text-4xl font-bold text-gray-900 mb-2">
@@ -301,7 +335,108 @@ const MealPlanCalendar = () => {
               year: "numeric",
             })}
           </p>
+          {mealPlan?.duration && (
+            <div className="mt-2 flex flex-wrap items-center gap-2">
+              <span className="px-3 py-1 rounded-full text-xs font-semibold bg-[#CB3432] text-white capitalize">
+                {mealPlan.duration} Plan ({mealPlan.weeksCount || 1}{" "}
+                {(mealPlan.weeksCount || 1) === 1 ? "week" : "weeks"})
+              </span>
+              {mealPlan.endDate && (
+                <span className="text-xs text-gray-600 bg-white px-3 py-1 rounded-full border border-red-100">
+                  Cycle ends:{" "}
+                  {new Date(mealPlan.endDate).toLocaleDateString("en-US", {
+                    month: "short",
+                    day: "numeric",
+                    year: "numeric",
+                  })}
+                </span>
+              )}
+            </div>
+          )}
+          <p className="mt-2 text-xs text-gray-500 bg-white/80 inline-block px-3 py-1 rounded-md border border-red-100">
+            Informational only — not a substitute for professional medical or nutritional advice.
+          </p>
         </div>
+
+        {/* Grocery List Modal */}
+        {groceryModal && (
+          <div className="fixed inset-0 bg-black/50 flex items-center justify-center z-50 p-4">
+            <div className="bg-white rounded-xl p-6 max-w-xl w-full max-h-[80vh] overflow-y-auto shadow-xl">
+              <div className="flex items-center justify-between mb-4">
+                <h3 className="text-xl font-bold text-gray-900 flex items-center gap-2">
+                  <ShoppingCart className="w-5 h-5 text-[#CB3432]" />
+                  Weekly Grocery List
+                </h3>
+                <button
+                  onClick={() => setGroceryModal(false)}
+                  className="text-gray-500 hover:text-gray-700"
+                >
+                  <X className="w-5 h-5" />
+                </button>
+              </div>
+              {loadingGrocery ? (
+                <div className="py-10 flex justify-center">
+                  <Loader2 className="w-6 h-6 animate-spin text-[#CB3432]" />
+                </div>
+              ) : !groceryData || groceryData.items.length === 0 ? (
+                <p className="text-gray-600 text-center py-6">No items in this meal plan.</p>
+              ) : (
+                <>
+                  <div className="mb-4 p-3 bg-[#FBEBEB] rounded-lg flex justify-between items-center">
+                    <span className="text-sm font-medium text-gray-700">
+                      Estimated Weekly Total ({groceryData.items.length} unique items)
+                    </span>
+                    <span className="text-lg font-bold text-[#CB3432]">
+                      ₹{groceryData.totalEstimatedCost}
+                    </span>
+                  </div>
+                  <div className="space-y-2">
+                    {groceryData.items.map((item) => {
+                      const isChecked = !!checkedGrocery[item.foodId];
+                      return (
+                        <div
+                          key={item.foodId}
+                          onClick={() =>
+                            setCheckedGrocery((prev) => ({
+                              ...prev,
+                              [item.foodId]: !prev[item.foodId],
+                            }))
+                          }
+                          className={`flex items-center justify-between p-3 rounded-lg border cursor-pointer transition-colors ${
+                            isChecked
+                              ? "bg-green-50 border-green-200 line-through text-gray-400"
+                              : "bg-gray-50 border-gray-200 hover:border-[#CB3432]"
+                          }`}
+                        >
+                          <div className="flex items-center gap-3">
+                            <div
+                              className={`w-5 h-5 rounded flex items-center justify-center border ${
+                                isChecked
+                                  ? "bg-green-600 border-green-600 text-white"
+                                  : "border-gray-400 bg-white"
+                              }`}
+                            >
+                              {isChecked && <Check className="w-3.5 h-3.5" />}
+                            </div>
+                            <div>
+                              <p className="font-medium text-sm">{item.name}</p>
+                              <p className="text-xs text-gray-500">
+                                {item.category} • {item.servingSize} × {item.quantity}
+                              </p>
+                            </div>
+                          </div>
+                          <span className="text-sm font-semibold text-gray-700">
+                            ₹{item.estimatedCost}
+                          </span>
+                        </div>
+                      );
+                    })}
+                  </div>
+                </>
+              )}
+            </div>
+          </div>
+        )}
 
         {/* Delete Confirmation Modal */}
         {showDeleteConfirm && (
@@ -367,29 +502,12 @@ const MealPlanCalendar = () => {
           </button>
         </div>
 
-        {/* Generate Plan Button */}
-        {!mealPlan && (
-          <div className="mb-6 bg-white rounded-lg p-6 shadow-md">
-            <h3 className="text-xl font-semibold mb-4">Generate Your Meal Plan</h3>
-            <button
-              onClick={generateMealPlan}
-              disabled={generating}
-              className={`w-full py-3 px-6 bg-gradient-to-r ${getPlanColor()} text-white rounded-lg font-semibold hover:shadow-lg transition-all disabled:opacity-50`}
-            >
-              {generating ? (
-                <span className="flex items-center justify-center gap-2">
-                  <Loader2 className="w-5 h-5 animate-spin" />
-                  Generating...
-                </span>
-              ) : (
-                "Generate Meal Plan"
-              )}
-            </button>
+        {/* Calendar Grid or Unified Empty State (single Generate button) */}
+        {loading ? (
+          <div className="bg-white rounded-xl p-12 flex items-center justify-center shadow-md">
+            <Loader2 className="w-8 h-8 animate-spin text-[#CB3432]" />
           </div>
-        )}
-
-        {/* Calendar Grid */}
-        {mealPlan ? (
+        ) : mealPlan ? (
           <div className="grid grid-cols-1 md:grid-cols-7 gap-4">
             {daysOfWeekLower.map((day, index) => {
               const dayMeals = mealPlan.meals[day];
@@ -403,7 +521,7 @@ const MealPlanCalendar = () => {
                   key={day}
                   initial={{ opacity: 0, y: 20 }}
                   animate={{ opacity: 1, y: 0 }}
-                  transition={{ delay: index * 0.1 }}
+                  transition={{ delay: index * 0.05 }}
                   onClick={() => handleDayClick(day)}
                   className="bg-white rounded-lg shadow-md p-4 cursor-pointer hover:shadow-xl transition-all hover:scale-105 border-2 border-transparent hover:border-[#CB3432]"
                 >
@@ -447,24 +565,50 @@ const MealPlanCalendar = () => {
             })}
           </div>
         ) : (
-          <div className="bg-white rounded-lg p-12 text-center shadow-md">
-            <Calendar className="w-16 h-16 mx-auto mb-4 text-gray-400" />
-            <h3 className="text-xl font-semibold mb-2">No Meal Plan Yet</h3>
-            <p className="text-gray-600 mb-6">
-              Generate your personalized meal plan to get started
-            </p>
+          <div className="bg-white rounded-xl p-8 shadow-md">
+            <div className="text-center mb-6">
+              <Calendar className="w-12 h-12 mx-auto mb-3 text-[#CB3432]" />
+              <h3 className="text-2xl font-bold text-gray-900 mb-1">No Meal Plan For This Week</h3>
+              <p className="text-gray-600 text-sm">
+                Select your preferred plan duration and generate your personalized schedule
+              </p>
+            </div>
+
+            <div className="grid grid-cols-2 md:grid-cols-4 gap-3 mb-6">
+              {[
+                { key: "weekly", label: "Weekly", sub: "1 Week (7 days)" },
+                { key: "monthly", label: "Monthly", sub: "4 Weeks (28 days)" },
+                { key: "quarterly", label: "Quarterly", sub: "12 Weeks (84 days)" },
+                { key: "annually", label: "Annually", sub: "52 Weeks (364 days)" },
+              ].map((opt) => (
+                <button
+                  key={opt.key}
+                  type="button"
+                  onClick={() => setDuration(opt.key)}
+                  className={`p-3 rounded-xl border-2 text-left transition-all ${
+                    duration === opt.key
+                      ? "border-[#CB3432] bg-[#FBEBEB] text-[#CB3432] shadow-sm"
+                      : "border-gray-200 bg-white text-gray-700 hover:border-[#CB3432]/50"
+                  }`}
+                >
+                  <div className="font-bold text-sm">{opt.label}</div>
+                  <div className="text-xs opacity-80">{opt.sub}</div>
+                </button>
+              ))}
+            </div>
+
             <button
               onClick={generateMealPlan}
               disabled={generating}
-              className={`py-3 px-6 bg-gradient-to-r ${getPlanColor()} text-white rounded-lg font-semibold hover:shadow-lg transition-all disabled:opacity-50`}
+              className={`w-full py-3 px-6 bg-gradient-to-r ${getPlanColor()} text-white rounded-xl font-semibold hover:shadow-lg transition-all disabled:opacity-50`}
             >
               {generating ? (
                 <span className="flex items-center justify-center gap-2">
                   <Loader2 className="w-5 h-5 animate-spin" />
-                  Generating...
+                  Generating {duration} plan...
                 </span>
               ) : (
-                "Generate Meal Plan"
+                `Generate ${duration.charAt(0).toUpperCase() + duration.slice(1)} Meal Plan`
               )}
             </button>
           </div>

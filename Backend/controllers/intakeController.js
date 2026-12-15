@@ -337,6 +337,36 @@ export const getDashboardStats = async (req, res) => {
       stats.weeklyProgress = weeks;
     }
 
+    // Calculate current logging streak (consecutive days with > 0 calories)
+    let currentStreak = 0;
+    const allLogs = await DailyIntake.find({
+      userId,
+      "totals.calories": { $gt: 0 },
+    })
+      .sort({ date: -1 })
+      .select("date");
+
+    if (allLogs.length > 0) {
+      const checkDate = new Date();
+      checkDate.setHours(0, 0, 0, 0);
+      const logSet = new Set(
+        allLogs.map((l) => {
+          const d = new Date(l.date);
+          d.setHours(0, 0, 0, 0);
+          return d.getTime();
+        })
+      );
+      // Allow streak to start today or yesterday
+      if (!logSet.has(checkDate.getTime())) {
+        checkDate.setDate(checkDate.getDate() - 1);
+      }
+      while (logSet.has(checkDate.getTime())) {
+        currentStreak += 1;
+        checkDate.setDate(checkDate.getDate() - 1);
+      }
+    }
+    stats.currentStreak = currentStreak;
+
     // Get current day's intake
     const today = new Date();
     today.setHours(0, 0, 0, 0);

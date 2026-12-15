@@ -18,7 +18,10 @@ export const createFood = async (req, res) => {
       vitamins: rawVitamins,
       minerals: rawMinerals,
       best_time: rawBestTime,
-      
+      allergens: rawAllergens,
+      servingSize,
+      prepTimeMinutes,
+      recipeSteps: rawRecipeSteps,
       location,
     } = req.body;
 
@@ -74,6 +77,17 @@ export const createFood = async (req, res) => {
       diseases = Array.isArray(req.body["diseases[]"]) ? req.body["diseases[]"] : [req.body["diseases[]"]];
     }
 
+    const parseArrayField = (val) => {
+      if (!val) return [];
+      if (Array.isArray(val)) return val;
+      try { return JSON.parse(val); } catch { return [val]; }
+    };
+
+    const avoidForDiseases = parseArrayField(req.body.avoidForDiseases || req.body["avoidForDiseases[]"]);
+    const recommendedForDiseases = parseArrayField(req.body.recommendedForDiseases || req.body["recommendedForDiseases[]"]);
+    const allergens = parseArrayField(rawAllergens);
+    const recipeSteps = parseArrayField(rawRecipeSteps);
+
     // --- Create the food document
     const newFood = await Food.create({
       name,
@@ -86,6 +100,12 @@ export const createFood = async (req, res) => {
       minerals,
       best_time,
       diseases,
+      avoidForDiseases,
+      recommendedForDiseases,
+      allergens,
+      servingSize: servingSize || "1 serving",
+      prepTimeMinutes: prepTimeMinutes ? Number(prepTimeMinutes) : 15,
+      recipeSteps,
       location,
       image,
     });
@@ -115,6 +135,10 @@ export const updateFood = async (req, res) => {
       vitamins: rawVitamins,
       minerals: rawMinerals,
       best_time: rawBestTime,
+      allergens: rawAllergens,
+      servingSize,
+      prepTimeMinutes,
+      recipeSteps: rawRecipeSteps,
       location,
     } = req.body;
 
@@ -166,6 +190,16 @@ export const updateFood = async (req, res) => {
       diseases = Array.isArray(req.body["diseases[]"]) ? req.body["diseases[]"] : [req.body["diseases[]"]];
     }
 
+    const parseOptArray = (val) => {
+      if (val === undefined) return undefined;
+      if (Array.isArray(val)) return val;
+      try { return JSON.parse(val); } catch { return [val]; }
+    };
+    const avoidForDiseases = parseOptArray(req.body.avoidForDiseases || req.body["avoidForDiseases[]"]);
+    const recommendedForDiseases = parseOptArray(req.body.recommendedForDiseases || req.body["recommendedForDiseases[]"]);
+    const allergens = parseOptArray(rawAllergens);
+    const recipeSteps = parseOptArray(rawRecipeSteps);
+
     // Image handling: use new uploaded image if present, else keep old
     const image = req.file ? req.file.path : undefined;
 
@@ -181,6 +215,12 @@ export const updateFood = async (req, res) => {
       ...(rawMinerals !== undefined && { minerals }),
       ...(rawBestTime !== undefined && { best_time }),
       ...(diseases.length > 0 && { diseases }),
+      ...(avoidForDiseases !== undefined && { avoidForDiseases }),
+      ...(recommendedForDiseases !== undefined && { recommendedForDiseases }),
+      ...(allergens !== undefined && { allergens }),
+      ...(servingSize !== undefined && { servingSize }),
+      ...(prepTimeMinutes !== undefined && { prepTimeMinutes: Number(prepTimeMinutes) }),
+      ...(recipeSteps !== undefined && { recipeSteps }),
       ...(location !== undefined && { location }),
       ...(image !== undefined && { image }),
     };
@@ -204,7 +244,9 @@ export const updateFood = async (req, res) => {
 export const getFoods = async (req, res) => {
   try {
     const foods = await Food.find()
-      .populate("diseases", "name");
+      .populate("diseases", "name")
+      .populate("avoidForDiseases", "name")
+      .populate("recommendedForDiseases", "name");
 
     res.status(200).json({ success: true, data: foods });
   } catch (error) {
@@ -216,7 +258,9 @@ export const getFoods = async (req, res) => {
 export const getFoodById = async (req, res) => {
   try {
     const food = await Food.findById(req.params.id)
-      .populate("diseases", "name");
+      .populate("diseases", "name")
+      .populate("avoidForDiseases", "name")
+      .populate("recommendedForDiseases", "name");
 
     res.status(200).json({ success: true, data: food });
   } catch (error) {

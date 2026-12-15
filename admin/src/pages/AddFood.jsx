@@ -20,6 +20,9 @@ export default function AddFood() {
     vitamins_total: "",
     minerals_total: "",
     best_time: "",
+    servingSize: "1 serving",
+    prepTimeMinutes: "15",
+    allergens: "",
   });
 
   const [image, setImage] = useState(null);
@@ -158,6 +161,16 @@ export default function AddFood() {
     // Vitamins & Minerals
     fd.append("vitamins", JSON.stringify(vitamins));
     fd.append("minerals", JSON.stringify(minerals));
+    fd.append("servingSize", form.servingSize || "1 serving");
+    fd.append("prepTimeMinutes", form.prepTimeMinutes || "15");
+    fd.append(
+      "allergens",
+      JSON.stringify(
+        form.allergens
+          ? form.allergens.split(",").map((s) => s.trim().toLowerCase()).filter(Boolean)
+          : []
+      )
+    );
 
     // Image
     if (image) {
@@ -302,6 +315,40 @@ export default function AddFood() {
                   className="w-full p-3 border border-gray-300 rounded-lg focus:ring-2 focus:ring-green-500 focus:border-transparent transition"
                   onChange={handleChange}
                   required
+                />
+              </div>
+
+              <div>
+                <label className="block text-sm font-medium text-gray-700 mb-2">Serving Size</label>
+                <input
+                  name="servingSize"
+                  value={form.servingSize}
+                  placeholder="e.g. 1 bowl / 150g"
+                  className="w-full p-3 border border-gray-300 rounded-lg focus:ring-2 focus:ring-green-500 focus:border-transparent transition"
+                  onChange={handleChange}
+                />
+              </div>
+
+              <div>
+                <label className="block text-sm font-medium text-gray-700 mb-2">Prep Time (minutes)</label>
+                <input
+                  name="prepTimeMinutes"
+                  type="number"
+                  value={form.prepTimeMinutes}
+                  placeholder="15"
+                  className="w-full p-3 border border-gray-300 rounded-lg focus:ring-2 focus:ring-green-500 focus:border-transparent transition"
+                  onChange={handleChange}
+                />
+              </div>
+
+              <div className="md:col-span-2">
+                <label className="block text-sm font-medium text-gray-700 mb-2">Allergens (comma-separated)</label>
+                <input
+                  name="allergens"
+                  value={form.allergens}
+                  placeholder="e.g. dairy, nuts, gluten"
+                  className="w-full p-3 border border-gray-300 rounded-lg focus:ring-2 focus:ring-green-500 focus:border-transparent transition"
+                  onChange={handleChange}
                 />
               </div>
             </div>

@@ -1,7 +1,7 @@
 import React, { useState, useEffect } from "react";
 import { useDispatch, useSelector } from "react-redux";
-import { loginUser } from "../../redux/userSlice";
-import { useNavigate, Link } from "react-router-dom";
+import { loginUser, clearError } from "../../redux/userSlice";
+import { useNavigate, Link, useLocation } from "react-router-dom";
 import loginbgimg from "../../images/loginbg.jpg";
 import { Eye, EyeOff } from "lucide-react";
 const Login = () => {
@@ -9,8 +9,19 @@ const Login = () => {
   const [showPassword, setShowPassword] = useState(false);
   const dispatch = useDispatch();
   const navigate = useNavigate();
+  const location = useLocation();
+  const successMessage = location.state?.successMessage;
 
   const { userInfo, loading, error } = useSelector((state) => state.user);
+
+  useEffect(() => {
+    setForm({ email: "", password: "" });
+    dispatch(clearError());
+    return () => {
+      setForm({ email: "", password: "" });
+      dispatch(clearError());
+    };
+  }, [dispatch]);
 
   useEffect(() => {
     if (userInfo) {
@@ -37,7 +48,13 @@ const Login = () => {
           Log In
         </h2>
 
-        <form className="space-y-4" onSubmit={handleSubmit}>
+        {successMessage && (
+          <p className="text-green-300 bg-green-900/40 border border-green-400/40 rounded-md px-3 py-2 text-sm mb-4 text-center">
+            {successMessage}
+          </p>
+        )}
+
+        <form className="space-y-4" onSubmit={handleSubmit} autoComplete="off">
           <div>
             <label className="block text-sm font-semibold mb-2">Email</label>
             <input
@@ -45,6 +62,9 @@ const Login = () => {
               value={form.email}
               onChange={handleChange}
               type="email"
+              autoComplete="off"
+              readOnly
+              onFocus={(e) => (e.target.readOnly = false)}
               placeholder="example@gmail.com"
               className="w-full px-3 py-2 rounded-md bg-white/80 text-gray-800 placeholder-gray-500 focus:outline-none focus:ring-2 focus:ring-[#cc2405]"
               required
@@ -58,6 +78,9 @@ const Login = () => {
               value={form.password}
               onChange={handleChange}
               type={showPassword ? "text" : "password"}
+              autoComplete="new-password"
+              readOnly
+              onFocus={(e) => (e.target.readOnly = false)}
               placeholder="••••••••"
               className="w-full px-3 py-2 rounded-md bg-white/80 text-gray-800 placeholder-gray-500 focus:outline-none focus:ring-2 focus:ring-[#cc2405]"
               required

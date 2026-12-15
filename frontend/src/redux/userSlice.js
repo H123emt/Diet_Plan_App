@@ -9,7 +9,6 @@ export const registerUser = createAsyncThunk(
   async (userData, { rejectWithValue }) => {
     try {
       const res = await axios.post(`${API_URL}/signup`, userData);
-      localStorage.setItem("userInfo", JSON.stringify(res.data));
       return res.data;
     } catch (err) {
       return rejectWithValue(err.response?.data?.message || "Signup failed");
@@ -35,6 +34,7 @@ const initialState = {
   userInfo: JSON.parse(localStorage.getItem("userInfo")) || null,
   loading: false,
   error: null,
+  signupSuccess: false,
 };
 
 const userSlice = createSlice({
@@ -45,20 +45,28 @@ const userSlice = createSlice({
       state.userInfo = null;
       localStorage.removeItem("userInfo");
     },
+    resetSignupSuccess: (state) => {
+      state.signupSuccess = false;
+    },
+    clearError: (state) => {
+      state.error = null;
+    },
   },
   extraReducers: (builder) => {
     builder
       .addCase(registerUser.pending, (state) => {
         state.loading = true;
         state.error = null;
+        state.signupSuccess = false;
       })
-      .addCase(registerUser.fulfilled, (state, action) => {
+      .addCase(registerUser.fulfilled, (state) => {
         state.loading = false;
-        state.userInfo = action.payload;
+        state.signupSuccess = true;
       })
       .addCase(registerUser.rejected, (state, action) => {
         state.loading = false;
         state.error = action.payload;
+        state.signupSuccess = false;
       })
       .addCase(loginUser.pending, (state) => {
         state.loading = true;
@@ -75,5 +83,5 @@ const userSlice = createSlice({
   },
 });
 
-export const { logout } = userSlice.actions;
+export const { logout, resetSignupSuccess, clearError } = userSlice.actions;
 export default userSlice.reducer;

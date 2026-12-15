@@ -42,8 +42,14 @@ const MyPlans = () => {
   
   // UPDATE useEffect
   useEffect(() => {
-  checkUserProfile();
-}, []);
+    checkUserProfile();
+  }, []);
+
+  useEffect(() => {
+    if (profileComplete) {
+      fetchAllPlans();
+    }
+  }, [profileComplete]);
 
 
 const checkUserProfile = async () => {
@@ -225,25 +231,50 @@ if (!profileComplete) {
   return (
     <div className="min-h-screen bg-gradient-to-br from-[#FBEBEB] to-[#F5D0D0] p-4 md:p-6">
       <div className="max-w-7xl mx-auto">
-        {/* Header */}
-        <div className="mb-8">
-          <h1 className="text-4xl font-bold text-gray-900 mb-2">My Meal Plans</h1>
-          <p className="text-gray-600">Manage and continue your active meal plans</p>
+        {/* Header with single Create New Plan action */}
+        <div className="mb-8 flex flex-wrap items-center justify-between gap-4">
+          <div>
+            <h1 className="text-4xl font-bold text-gray-900 mb-1">My Meal Plans</h1>
+            <p className="text-gray-600">Manage, continue, or switch your active diet plans</p>
+          </div>
+          {plans.length > 0 && (
+            <button
+              onClick={handleCreateNewPlan}
+              className="flex items-center gap-2 px-5 py-3 bg-gradient-to-r from-[#CB3432] to-[#E74C3C] text-white rounded-xl font-semibold hover:shadow-lg transition-all"
+            >
+              <Plus className="w-5 h-5" />
+              Create New Plan
+            </button>
+          )}
         </div>
 
-        {/* Create New Plan Button */}
-        <div className="mb-8">
-          <button
-            onClick={handleCreateNewPlan}
-            className="flex items-center gap-3 px-6 py-3 bg-gradient-to-r from-[#CB3432] to-[#E74C3C] text-white rounded-lg font-semibold hover:shadow-lg transition-all hover:scale-105"
-          >
-            <Plus className="w-5 h-5" />
-            Create New Plan
-          </button>
+        {/* Quick-Start Plan Bar (1-click access to any goal) */}
+        <div className="bg-white rounded-xl p-4 shadow-sm border border-red-100 mb-8 flex flex-wrap items-center justify-between gap-3">
+          <span className="text-sm font-semibold text-gray-700">Quick Start:</span>
+          <div className="flex flex-wrap gap-2">
+            {[
+              { label: "Weight Loss", path: "/plan/weight-loss" },
+              { label: "Weight Gain", path: "/plan/weight-gain" },
+              { label: "Normal Diet", path: "/plan/normal-diet" },
+              { label: "Custom Builder", path: "/plan/create" },
+            ].map((item) => (
+              <button
+                key={item.path}
+                onClick={() => navigate(item.path)}
+                className="px-3.5 py-1.5 rounded-lg text-xs font-semibold bg-[#FBEBEB] text-[#CB3432] hover:bg-[#CB3432] hover:text-white transition-colors"
+              >
+                {item.label}
+              </button>
+            ))}
+          </div>
         </div>
 
         {/* Plans Grid */}
-        {plans.length > 0 ? (
+        {loading ? (
+          <div className="bg-white rounded-xl shadow-md p-12 flex items-center justify-center">
+            <Loader2 className="w-8 h-8 animate-spin text-[#CB3432]" />
+          </div>
+        ) : plans.length > 0 ? (
           <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6">
             {plans.map((plan, index) => (
               <motion.div
@@ -260,6 +291,9 @@ if (!profileComplete) {
                       {getPlanIcon(plan.planType)}
                       <h2 className="text-2xl font-bold">{getPlanTitle(plan.planType)}</h2>
                     </div>
+                    <span className="px-2.5 py-1 rounded-full text-xs font-semibold bg-white/20 text-white capitalize">
+                      {plan.duration || "weekly"}
+                    </span>
                   </div>
                   <div className="flex items-center gap-2 text-white/90">
                     <Calendar className="w-4 h-4" />
