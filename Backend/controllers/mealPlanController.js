@@ -512,9 +512,22 @@ export const getAllMealPlans = async (req, res) => {
   try {
     const userId = req.user.id;
 
-    const mealPlans = await MealPlan.find({ userId })
-      .sort({ weekStartDate: -1 })
+    const rawPlans = await MealPlan.find({ userId })
+      .sort({ weekStartDate: 1 })
       .select("planType weekStartDate duration weeksCount endDate planGroupId createdAt");
+
+    // Group multi-week plans by planGroupId so 1 Monthly/Quarterly/Annual plan = 1 card
+    const groupedMap = new Map();
+    for (const plan of rawPlans) {
+      const key = plan.planGroupId || plan._id.toString();
+      if (!groupedMap.has(key)) {
+        groupedMap.set(key, plan);
+      }
+    }
+
+    const mealPlans = Array.from(groupedMap.values()).sort(
+      (a, b) => new Date(b.createdAt) - new Date(a.createdAt)
+    );
 
     res.status(200).json({
       success: true,
@@ -609,6 +622,23 @@ export const deleteMealPlan = async (req, res) => {
     });
   } catch (error) {
     console.error("Error deleting meal plan:", error);
+    res.status(500).json({ success: false, msg: error.message });
+  }
+};
+
+// Delete all meal plans for the authenticated user
+export const deleteAllMealPlans = async (req, res) => {
+  try {
+    const userId = req.user.id;
+    const result = await MealPlan.deleteMany({ userId });
+
+    res.status(200).json({
+      success: true,
+      deletedCount: result.deletedCount,
+      msg: "All meal plans deleted successfully",
+    });
+  } catch (error) {
+    console.error("Error deleting all meal plans:", error);
     res.status(500).json({ success: false, msg: error.message });
   }
 };

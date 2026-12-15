@@ -12,12 +12,17 @@ import {
   Loader2,
   ArrowRight,
 } from "lucide-react";
+import { useToast } from "../../components/ToastContext";
+import ConfirmModal from "../../components/ConfirmModal";
 
 const MyPlans = () => {
   const navigate = useNavigate();
+  const toast = useToast();
   const [plans, setPlans] = useState([]);
   const [loading, setLoading] = useState(true);
   const [deletingId, setDeletingId] = useState(null);
+  const [deletingAll, setDeletingAll] = useState(false);
+  const [confirmState, setConfirmState] = useState({ open: false, mode: null, plan: null });
 
   const API_URL = `${import.meta.env.VITE_BASE_URL}/api/meal-plans`;
 
@@ -100,20 +105,47 @@ const checkUserProfile = async () => {
     }
   };
 
-  const handleDelete = async (planId, planType, weekStartDate) => {
-    if (!window.confirm("Are you sure you want to delete this plan?")) {
+  const requestDeleteSingle = (plan) => {
+    setConfirmState({ open: true, mode: "single", plan });
+  };
+
+  const requestDeleteAll = () => {
+    setConfirmState({ open: true, mode: "all", plan: null });
+  };
+
+  const handleConfirmDelete = async () => {
+    const token = getToken();
+    if (!token) return;
+
+    if (confirmState.mode === "all") {
+      try {
+        setDeletingAll(true);
+        const res = await axios.delete(`${API_URL}/all`, {
+          headers: { Authorization: `Bearer ${token}` },
+        });
+        if (res.data.success) {
+          setPlans([]);
+          toast.success("All meal plans deleted successfully");
+        }
+      } catch (error) {
+        console.error("Error deleting all plans:", error);
+        toast.error("Failed to delete all plans. Please try again.");
+      } finally {
+        setDeletingAll(false);
+        setConfirmState({ open: false, mode: null, plan: null });
+      }
       return;
     }
 
+    const plan = confirmState.plan;
+    if (!plan) return;
     try {
-      setDeletingId(planId);
-      const token = getToken();
-      if (!token) return;
-
+      setDeletingId(plan._id);
       const response = await axios.delete(`${API_URL}`, {
         data: {
-          planType,
-          weekStartDate,
+          planType: plan.planType,
+          weekStartDate: plan.weekStartDate,
+          planGroupId: plan.planGroupId,
         },
         headers: {
           Authorization: `Bearer ${token}`,
@@ -121,14 +153,15 @@ const checkUserProfile = async () => {
       });
 
       if (response.data.success) {
-        setPlans(plans.filter((plan) => plan._id !== planId));
-        alert("Plan deleted successfully");
+        setPlans((prev) => prev.filter((p) => p._id !== plan._id));
+        toast.success("Plan deleted successfully");
       }
     } catch (error) {
       console.error("Error deleting plan:", error);
-      alert("Failed to delete plan. Please try again.");
+      toast.error("Failed to delete plan. Please try again.");
     } finally {
       setDeletingId(null);
+      setConfirmState({ open: false, mode: null, plan: null });
     }
   };
 
@@ -200,7 +233,7 @@ const checkUserProfile = async () => {
   // ADD before loading return
 if (!profileChecked) {
   return (
-    <div className="min-h-screen flex items-center justify-center bg-gradient-to-br from-[#FBEBEB] to-[#F5D0D0]">
+    <div className="min-h-[80vh] flex items-center justify-center">
       <Loader2 className="w-8 h-8 animate-spin text-[#CB3432]" />
     </div>
   );
@@ -208,7 +241,7 @@ if (!profileChecked) {
 // ADD this return BEFORE main page return
 if (!profileComplete) {
   return (
-    <div className="min-h-screen flex items-center justify-center bg-gradient-to-br from-[#FBEBEB] to-[#F5D0D0] p-4">
+    <div className="min-h-[80vh] flex items-center justify-center p-4">
       <div className="bg-white rounded-xl shadow-lg p-10 text-center max-w-md">
         <h2 className="text-2xl font-bold mb-3 text-gray-900">
           Complete Your Profile
@@ -229,7 +262,7 @@ if (!profileComplete) {
 
 
   return (
-    <div className="min-h-screen bg-gradient-to-br from-[#FBEBEB] to-[#F5D0D0] p-4 md:p-6">
+    <div className="p-2 md:p-4">
       <div className="max-w-7xl mx-auto">
         {/* Header with single Create New Plan action */}
         <div className="mb-8 flex flex-wrap items-center justify-between gap-4">
@@ -238,13 +271,22 @@ if (!profileComplete) {
             <p className="text-gray-600">Manage, continue, or switch your active diet plans</p>
           </div>
           {plans.length > 0 && (
-            <button
-              onClick={handleCreateNewPlan}
-              className="flex items-center gap-2 px-5 py-3 bg-gradient-to-r from-[#CB3432] to-[#E74C3C] text-white rounded-xl font-semibold hover:shadow-lg transition-all"
-            >
-              <Plus className="w-5 h-5" />
-              Create New Plan
-            </button>
+            <div className="flex flex-wrap items-center gap-3">
+              <button
+                onClick={requestDeleteAll}
+                className="flex items-center gap-2 px-4 py-3 bg-white text-[#CB3432] border border-[#CB3432] rounded-xl font-semibold hover:bg-red-50 transition-all"
+              >
+                <Trash2 className="w-4 h-4" />
+                Delete All Plans
+              </button>
+              <button
+                onClick={handleCreateNewPlan}
+                className="flex items-center gap-2 px-5 py-3 bg-gradient-to-r from-[#CB3432] to-[#E74C3C] text-white rounded-xl font-semibold hover:shadow-lg transition-all"
+              >
+                <Plus className="w-5 h-5" />
+                Create New Plan
+              </button>
+            </div>
           )}
         </div>
 
@@ -296,9 +338,11 @@ if (!profileComplete) {
                     </span>
                   </div>
                   <div className="flex items-center gap-2 text-white/90">
-                    <Calendar className="w-4 h-4" />
+                    <Calendar className="w-4 h-4 flex-shrink-0" />
                     <span className="text-sm">
-                      Week of {formatDate(plan.weekStartDate)}
+                      {plan.endDate && (plan.weeksCount || 1) > 1
+                        ? `${formatDate(plan.weekStartDate)} – ${formatDate(plan.endDate)} (${plan.weeksCount} wks)`
+                        : `Week of ${formatDate(plan.weekStartDate)}`}
                     </span>
                   </div>
                 </div>
@@ -326,9 +370,7 @@ if (!profileComplete) {
                       <ArrowRight className="w-4 h-4" />
                     </button>
                     <button
-                      onClick={() =>
-                        handleDelete(plan._id, plan.planType, plan.weekStartDate)
-                      }
+                      onClick={() => requestDeleteSingle(plan)}
                       disabled={deletingId === plan._id}
                       className="px-4 py-2 bg-red-100 text-red-600 rounded-lg hover:bg-red-200 transition-colors disabled:opacity-50"
                     >
@@ -359,6 +401,20 @@ if (!profileComplete) {
           </div>
         )}
       </div>
+
+      <ConfirmModal
+        open={confirmState.open}
+        title={confirmState.mode === "all" ? "Delete All Meal Plans?" : "Delete Meal Plan?"}
+        message={
+          confirmState.mode === "all"
+            ? `This will permanently remove all ${plans.length} meal plans from your account.`
+            : "Are you sure you want to delete this meal plan? This action cannot be undone."
+        }
+        confirmLabel={confirmState.mode === "all" ? "Delete All" : "Delete"}
+        loading={deletingAll || Boolean(deletingId)}
+        onConfirm={handleConfirmDelete}
+        onCancel={() => setConfirmState({ open: false, mode: null, plan: null })}
+      />
     </div>
   );
 };

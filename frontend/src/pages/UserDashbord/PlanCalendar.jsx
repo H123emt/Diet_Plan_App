@@ -156,7 +156,7 @@ const PlanCalendar = () => {
   };
 
   return (
-    <div className="min-h-screen bg-gradient-to-br from-[#FBEBEB] to-[#F5D0D0] p-4 md:p-6">
+    <div className="p-2 md:p-4">
       <motion.div
         initial={{ opacity: 0, y: -20 }}
         animate={{ opacity: 1, y: 0 }}

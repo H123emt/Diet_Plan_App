@@ -4,6 +4,7 @@ import {
   getMealPlan,
   getDayMealPlan,
   deleteMealPlan,
+  deleteAllMealPlans,
   getAllMealPlans,
   saveCustomMealPlan,
   getSwapOptions,
@@ -39,6 +40,9 @@ router.get("/", protect, getMealPlan);
 
 // Get meal plan for a specific day
 router.get("/day", protect, getDayMealPlan);
+
+// Delete all meal plans for user
+router.delete("/all", protect, deleteAllMealPlans);
 
 // Delete meal plan
 router.delete("/", protect, deleteMealPlan);

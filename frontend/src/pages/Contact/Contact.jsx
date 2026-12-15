@@ -3,8 +3,10 @@
 import React, { useState } from "react";
 import logo from "../../images/logo.png";
 import { motion } from "framer-motion";
+import { useToast } from "../../components/ToastContext";
 
 const Contact = () => {
+  const toast = useToast();
   const [formData, setFormData] = useState({
     name: "",
     email: "",
@@ -17,8 +19,8 @@ const Contact = () => {
 
   const handleSubmit = (e) => {
     e.preventDefault();
-    alert("Message submitted!");
-    console.log(formData);
+    toast.success("Message submitted! We'll get back to you soon.");
+    setFormData({ name: "", email: "", message: "" });
   };
 
   return (

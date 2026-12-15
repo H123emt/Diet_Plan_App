@@ -20,9 +20,11 @@ import { updateUserProfile } from "../../redux/userProfileSlice";
 import { fetchFoods } from "../../redux/foodSlice";
 import { fetchDiseaseList } from "../../redux/diseaseSlice";
 import axios from "axios";
+import { useToast } from "../../components/ToastContext";
 
 const ProfileSetup = ({ onComplete, onClose }) => {
   const dispatch = useDispatch();
+  const toast = useToast();
   const { data: userInfo } = useSelector((state) => state.profile);
   const { list: foods } = useSelector((state) => state.foods);
   const { list: diseaseList } = useSelector((state) => state.disease);
@@ -160,10 +162,11 @@ const ProfileSetup = ({ onComplete, onClose }) => {
       );
 
       dispatch(updateUserProfile(formData));
+      toast.success("Profile saved successfully!");
       if (onComplete) onComplete();
     } catch (error) {
       console.error("Error saving profile:", error);
-      alert("Failed to save profile. Please try again.");
+      toast.error("Failed to save profile. Please try again.");
     } finally {
       setSaving(false);
     }

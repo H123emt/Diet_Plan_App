@@ -53,28 +53,28 @@ function BMI() {
   };
 
   return (
-    <div className="ml-45 min-h-screen ">
-      <h1 className="text-3xl font-bold text-[#cc2405] mb-6">
+    <div className="max-w-5xl mx-auto p-2 md:p-4">
+      <h1 className="text-2xl font-bold text-[#cc2405] mb-3">
         Your BMI Information{" "}
       </h1>
 
       {userInfo && (
-        <div className="flex items-start gap-6 mb-10">
-          <div className="max-w-md bg-white shadow-md h-77 rounded-xl p-5 border border-gray-200 flex-1">
-            <div className=" text-center mt-15">
-              <h2 className="text-xl font-semibold text-[#cc2405] mb-3">
+        <div className="flex flex-col md:flex-row items-stretch gap-4 mb-5">
+          <div className="bg-white shadow-md h-56 rounded-xl p-4 border border-gray-200 flex-1 flex flex-col justify-center">
+            <div className="text-center">
+              <h2 className="text-lg font-semibold text-[#cc2405] mb-2">
                 Your Current Health Info
               </h2>
 
-              <p className="text-gray-700 text-lg">
+              <p className="text-gray-700 text-base">
                 <strong>Height:</strong> {userInfo.height || "-"} cm
               </p>
-              <p className="text-gray-700 text-lg">
+              <p className="text-gray-700 text-base">
                 <strong>Weight:</strong> {userInfo.weight || "-"} kg
               </p>
 
               {profileBmi && (
-                <p className="text-gray-800 text-lg mt-2">
+                <p className="text-gray-800 text-base mt-1.5">
                   <strong>BMI:</strong> {profileBmi} ({profileCategory})
                 </p>
               )}
@@ -82,7 +82,7 @@ function BMI() {
           </div>
 
           {profileBmi && (
-            <div className="flex justify-center h-77 w-100 items-center bg-white shadow-md rounded-xl border border-gray-200">
+            <div className="flex justify-center h-56 md:w-80 items-center bg-white shadow-md rounded-xl border border-gray-200">
               <ReactSpeedometer
                 value={Number(profileBmi)}
                 minValue={0}
@@ -91,50 +91,50 @@ function BMI() {
                 customSegmentStops={[0, 18.5, 24.9, 29.9, 40]}
                 segmentColors={["#87CEEB", "#3CB371", "#FFD700", "#FF4500"]}
                 customSegmentLabels={[
-                  { text: "Underweight", position: "INSIDE", fontSize: "10px" },
-                  { text: "Normal", position: "INSIDE", fontSize: "10px" },
-                  { text: "Overweight", position: "INSIDE", fontSize: "10px" },
-                  { text: "Obesity", position: "INSIDE", fontSize: "10px" },
+                  { text: "Underweight", position: "INSIDE", fontSize: "9px" },
+                  { text: "Normal", position: "INSIDE", fontSize: "9px" },
+                  { text: "Overweight", position: "INSIDE", fontSize: "9px" },
+                  { text: "Obesity", position: "INSIDE", fontSize: "9px" },
                 ]}
                 needleColor="#cc2405"
                 needleTransitionDuration={4500}
                 needleTransition="easeElastic"
-                height={220}
-                width={320}
+                height={175}
+                width={270}
               />
             </div>
           )}
         </div>
       )}
 
-      <h1 className="text-3xl font-bold text-[#cc2405] mb-6">
+      <h1 className="text-2xl font-bold text-[#cc2405] mb-3">
         BMI Calculator{" "}
       </h1>
-      <div className="flex items-start gap-6">
-        <div className="max-w-md bg-white shadow-lg rounded-xl p-6 space-y-5 flex-1">
+      <div className="flex flex-col md:flex-row items-stretch gap-4">
+        <div className="bg-white shadow-lg rounded-xl p-4 space-y-3 flex-1 flex flex-col justify-center">
 
            <div>
-            <label className="text-lg font-medium text-gray-700">
+            <label className="text-sm font-medium text-gray-700">
               Height (cm)
             </label>
             <input
               type="number"
               value={height}
               onChange={(e) => setHeight(e.target.value)}
-              className="w-full mt-2 border border-gray-300 p-3 rounded-lg focus:ring-2 focus:ring-[#cc2405] outline-none"
+              className="w-full mt-1 border border-gray-300 p-2 rounded-lg focus:ring-2 focus:ring-[#cc2405] outline-none text-sm"
               placeholder="Enter height"
             />
           </div>
 
           <div>
-            <label className="text-lg font-medium text-gray-700">
+            <label className="text-sm font-medium text-gray-700">
               Weight (kg)
             </label>
             <input
               type="number"
               value={weight}
               onChange={(e) => setWeight(e.target.value)}
-              className="w-full mt-2 border border-gray-300 p-3 rounded-lg focus:ring-2 focus:ring-[#cc2405] outline-none"
+              className="w-full mt-1 border border-gray-300 p-2 rounded-lg focus:ring-2 focus:ring-[#cc2405] outline-none text-sm"
               placeholder="Enter weight"
             />
           </div>
@@ -142,19 +142,19 @@ function BMI() {
          
           <button
             onClick={calculateBMI}
-            className="w-full bg-[#cc2405] text-white py-3 rounded-lg font-semibold hover:bg-[#a31d04] transition-all duration-200"
+            className="w-full bg-[#cc2405] text-white py-2.5 rounded-lg font-semibold hover:bg-[#a31d04] transition-all duration-200 text-sm"
           >
             Calculate BMI
           </button>
 
           {bmi && (
-            <p className="text-xl font-bold text-[#cc2405] mt-4">
+            <p className="text-base font-bold text-[#cc2405] text-center">
               BMI: {bmi} ({category})
             </p>
           )}
         </div>
 
-        <div className="flex justify-center w-100 h-77 items-center bg-white shadow-md rounded-xl border border-gray-200">
+        <div className="flex justify-center md:w-80 h-56 items-center bg-white shadow-md rounded-xl border border-gray-200">
           <ReactSpeedometer
             value={Number(bmi)}
             minValue={0}
@@ -163,16 +163,16 @@ function BMI() {
              customSegmentStops={[0, 18.5, 24.9, 29.9, 40]}
             segmentColors={["#87CEEB", "#3CB371", "#FFD700", "#FF4500"]}
             customSegmentLabels={[
-              { text: "Underweight", position: "INSIDE", fontSize: "10px" },
-              { text: "Normal", position: "INSIDE", fontSize: "10px" },
-              { text: "Overweight", position: "INSIDE", fontSize: "10px" },
-              { text: "Obesity", position: "INSIDE", fontSize: "10px" },
+              { text: "Underweight", position: "INSIDE", fontSize: "9px" },
+              { text: "Normal", position: "INSIDE", fontSize: "9px" },
+              { text: "Overweight", position: "INSIDE", fontSize: "9px" },
+              { text: "Obesity", position: "INSIDE", fontSize: "9px" },
             ]}
             needleColor="#cc2405"
             needleTransitionDuration={4500}
             needleTransition="easeElastic"
-            height={220}
-            width={320}
+            height={175}
+            width={270}
           />
         </div>
       </div>

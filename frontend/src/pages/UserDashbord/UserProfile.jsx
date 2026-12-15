@@ -262,15 +262,15 @@ const UserProfile = () => {
     <motion.div
       whileHover={{ scale: 1.02 }}
       whileTap={{ scale: 0.98 }}
-      className="bg-gradient-to-br from-white to-gray-50 p-6 rounded-2xl shadow-sm border border-gray-100 hover:shadow-lg transition-all duration-300"
+      className="bg-gradient-to-br from-white to-gray-50 p-4 rounded-xl shadow-sm border border-gray-100 hover:shadow-md transition-all duration-300"
     >
-      <div className="flex items-start gap-4">
+      <div className="flex items-center gap-3.5">
         <div className="flex-shrink-0">
-          <Icon className={`w-8 h-8 ${color}`} />
+          <Icon className={`w-6 h-6 ${color}`} />
         </div>
-        <div className="flex-1">
-          <p className="text-sm font-medium text-gray-500 mb-1">{title}</p>
-          <p className="text-xl font-semibold text-gray-800">{value}</p>
+        <div className="flex-1 min-w-0">
+          <p className="text-xs font-medium text-gray-500 mb-0.5">{title}</p>
+          <p className="text-base font-semibold text-gray-800 truncate">{value}</p>
         </div>
       </div>
     </motion.div>
@@ -278,7 +278,7 @@ const UserProfile = () => {
 
   return (
     <>
-      <div className="min-h-screen p-0 md:p-8">
+      <div className="p-2 md:p-3">
         <AnimatePresence>
           {loading && (
             <motion.div
@@ -313,19 +313,19 @@ const UserProfile = () => {
           transition={{ duration: 0.5 }}
           className="max-w-6xl mx-auto"
         >
-          <div className="bg-white rounded-3xl shadow-xl ">
-            {/* Header Section */}
-            <div className="bg-[#cc2405] p-8 md:p-12 relative rounded-b-3xl sm:rounded-3xl ">
-              <div className="absolute top-100 right-29 sm:top-6 sm:right-6">
+          <div className="bg-white rounded-2xl shadow-xl overflow-hidden">
+            {/* Balanced Header Section */}
+            <div className="bg-[#cc2405] p-6 md:p-7 relative">
+              <div className="absolute top-4 right-4">
                 <div className="flex gap-3">
                   {isProfileFilled() ? (
                     <motion.button
-                      whileHover={{ scale: 1.05, rotate: 5 }}
+                      whileHover={{ scale: 1.05 }}
                       whileTap={{ scale: 0.95 }}
                       onClick={openEditModal}
-                      className="bg-white/20 top-[-390px] sm:top-0 right-[-75px] sm:right-0 relative hover:bg-white/30 backdrop-blur-sm text-white font-medium py-2 sm:py-3 px-2 sm:px-6 rounded-xl transition-all duration-300 border border-white/30 flex items-center gap-2"
+                      className="bg-white/20 hover:bg-white/30 backdrop-blur-sm text-white text-sm font-medium py-2 px-4 rounded-xl transition-all duration-300 border border-white/30 flex items-center gap-2"
                     >
-                      <Edit3 className="w-4 h-4 " />
+                      <Edit3 className="w-4 h-4" />
                       Edit
                     </motion.button>
                   ) : (
@@ -333,7 +333,7 @@ const UserProfile = () => {
                       whileHover={{ scale: 1.05 }}
                       whileTap={{ scale: 0.95 }}
                       onClick={openSetupModal}
-                      className="bg-white text-[#cc2405] font-medium py-3 px-6 rounded-xl transition-all duration-300 hover:bg-gray-50 flex items-center gap-2 shadow-lg"
+                      className="bg-white text-[#cc2405] text-sm font-medium py-2 px-4 rounded-xl transition-all duration-300 hover:bg-gray-50 flex items-center gap-2 shadow-lg"
                     >
                       <Settings className="w-4 h-4" />
                       Profile Setup
@@ -342,15 +342,15 @@ const UserProfile = () => {
                 </div>
               </div>
 
-              <div className="flex flex-col md:flex-row items-center gap-8">
-                {/* Profile Image with Animation */}
+              <div className="flex flex-col sm:flex-row items-center gap-5">
+                {/* Profile Image */}
                 <motion.div
                   initial={{ scale: 0 }}
                   animate={{ scale: 1 }}
-                  transition={{ type: "spring", stiffness: 100, delay: 0.2 }}
-                  className="relative"
+                  transition={{ type: "spring", stiffness: 100, delay: 0.1 }}
+                  className="relative flex-shrink-0"
                 >
-                  <div className="w-40 h-40 md:w-48 md:h-48 rounded-full border-8 border-white/30 shadow-2xl overflow-hidden bg-gradient-to-br from-white/20 to-white/10 backdrop-blur-sm">
+                  <div className="w-28 h-28 md:w-32 md:h-32 rounded-full border-4 border-white/30 shadow-lg overflow-hidden bg-white/10">
                     {userInfo?.profileImage ? (
                       <img
                         src={userInfo.profileImage}
@@ -358,82 +358,51 @@ const UserProfile = () => {
                         className="w-full h-full object-cover"
                       />
                     ) : (
-                      <div className="w-full h-full flex items-center justify-center bg-gradient-to-br from-gray-200 to-gray-300">
-                        <User className="w-20 h-20 text-gray-500" />
+                      <div className="w-full h-full flex items-center justify-center bg-gray-200">
+                        <User className="w-10 h-10 text-gray-500" />
                       </div>
                     )}
                   </div>
-                  <motion.div
-                    whileHover={{ scale: 1.1 }}
-                    className="absolute bottom-4 right-4 bg-white p-3 rounded-full shadow-lg cursor-pointer"
+                  <div
+                    onClick={openEditModal}
+                    className="absolute bottom-0 right-0 bg-white p-1.5 rounded-full shadow-md cursor-pointer"
                   >
-                    <Camera className="w-5 h-5 text-[#cc2405]" />
-                  </motion.div>
+                    <Camera className="w-3.5 h-3.5 text-[#cc2405]" />
+                  </div>
                 </motion.div>
 
                 {/* User Info */}
-                <div className="text-white space-y-4 flex-1">
-                  <motion.h1
-                    initial={{ opacity: 0, x: -20 }}
-                    animate={{ opacity: 1, x: 0 }}
-                    transition={{ delay: 0.3 }}
-                    className="text-4xl md:text-5xl font-bold"
-                  >
+                <div className="text-white space-y-2.5 flex-1 text-center sm:text-left">
+                  <h1 className="text-3xl md:text-4xl font-bold">
                     {userInfo?.name || "Guest User"}
-                  </motion.h1>
+                  </h1>
 
-                  <motion.div
-                    initial={{ opacity: 0, x: -20 }}
-                    animate={{ opacity: 1, x: 0 }}
-                    transition={{ delay: 0.4 }}
-                    className="flex flex-col gap-3 text-white/90"
-                  >
-                    <div className="flex items-center gap-3">
-                      <Mail className="w-5 h-5" />
-                      <span className="text-lg">{userInfo?.email}</span>
+                  <div className="flex flex-wrap items-center justify-center sm:justify-start gap-3 text-white/90 text-sm md:text-base">
+                    <div className="flex items-center gap-1.5">
+                      <Mail className="w-4 h-4" />
+                      <span>{userInfo?.email}</span>
                     </div>
                     {userInfo?.dailyBudget && (
-                      <div className="flex items-center gap-3 bg-white/10 backdrop-blur-sm rounded-lg px-4 py-2 max-w-sm">
-                        <DollarSign className="w-5 h-5" />
-                        <span className="text-base">
-                          Daily Budget: ₹{userInfo.dailyBudget}
-                        </span>
+                      <div className="flex items-center gap-1.5 bg-white/15 rounded-lg px-2.5 py-1">
+                        <DollarSign className="w-4 h-4" />
+                        <span>Budget: ₹{userInfo.dailyBudget}/day</span>
                       </div>
                     )}
-                  </motion.div>
-
-                  {/* Health Stats */}
-                  {bmi && (
-                    <motion.div
-                      initial={{ opacity: 0, y: 20 }}
-                      animate={{ opacity: 1, y: 0 }}
-                      transition={{ delay: 0.5 }}
-                      className="flex items-center gap-6 bg-white/10 backdrop-blur-sm rounded-2xl p-4 max-w-md"
-                    >
-                      <div>
-                        <div className="text-sm text-white/80">BMI</div>
-                        <div className="text-2xl font-bold">{bmi}</div>
-                        <div className={`text-sm ${bmiCategory?.color}`}>
-                          {bmiCategory?.label}
-                        </div>
+                    {bmi && (
+                      <div className="flex items-center gap-2 bg-white/15 rounded-lg px-2.5 py-1">
+                        <span>BMI: <strong>{bmi}</strong> ({bmiCategory?.label})</span>
+                        <span className="text-white/40">|</span>
+                        <span>Score: <strong className="text-green-300">85%</strong></span>
                       </div>
-                      <div className="h-12 w-px bg-white/30"></div>
-                      <div>
-                        <div className="text-sm text-white/80">
-                          Health Score
-                        </div>
-                        <div className="text-2xl font-bold">85%</div>
-                        <div className="text-sm text-green-300">Excellent</div>
-                      </div>
-                    </motion.div>
-                  )}
+                    )}
+                  </div>
                 </div>
               </div>
             </div>
 
             {isProfileFilled() ? (
-              <div className="p-8 md:p-12 ">
-                <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6 mb-12">
+              <div className="p-5 md:p-6">
+                <div className="grid grid-cols-2 md:grid-cols-4 gap-4 mb-5">
                   {userInfo?.gender && (
                     <ProfileInfoCard
                       icon={User}
@@ -508,92 +477,56 @@ const UserProfile = () => {
                   )}
                 </div>
 
-                {/* Lists Section */}
-                <div className="grid grid-cols-1 lg:grid-cols-2 gap-8">
+                {/* Lists Section (compact chip layout) */}
+                <div className="grid grid-cols-1 lg:grid-cols-2 gap-4">
                   {/* Avoid Food List */}
                   {userInfo?.avoidFood?.length > 0 && (
-                    <motion.div
-                      initial={{ opacity: 0, y: 20 }}
-                      animate={{ opacity: 1, y: 0 }}
-                      transition={{ delay: 0.2 }}
-                      className="bg-gradient-to-br from-red-50 to-white rounded-2xl p-6 border border-red-100"
-                    >
-                      <div className="flex items-center justify-between mb-6">
-                        <div className="flex items-center gap-3">
-                          <div className="p-2 bg-red-100 rounded-lg">
-                            <AlertCircle className="w-6 h-6 text-red-500" />
-                          </div>
-                          <div>
-                            <h3 className="text-xl font-bold text-gray-800">
-                              Avoid Foods
-                            </h3>
-                            <p className="text-gray-500 text-sm mt-1">
-                              Foods to avoid for better health
-                            </p>
-                          </div>
+                    <div className="bg-gradient-to-br from-red-50 to-white rounded-xl p-5 border border-red-100">
+                      <div className="flex items-center justify-between mb-3">
+                        <div className="flex items-center gap-2">
+                          <AlertCircle className="w-5 h-5 text-red-500" />
+                          <h3 className="text-lg font-bold text-gray-800">Avoid Foods</h3>
                         </div>
-                        <span className="bg-red-100 text-red-600 px-3 py-1 rounded-full text-sm font-medium">
+                        <span className="bg-red-100 text-red-600 px-3 py-1 rounded-full text-xs font-medium">
                           {userInfo.avoidFood.length} items
                         </span>
                       </div>
-                      <div className="space-y-3">
-                        {userInfo.avoidFood.map((item, index) => (
-                          <motion.div
+                      <div className="flex flex-wrap gap-2 max-h-32 overflow-y-auto">
+                        {userInfo.avoidFood.map((item) => (
+                          <span
                             key={item._id}
-                            initial={{ opacity: 0, x: -20 }}
-                            animate={{ opacity: 1, x: 0 }}
-                            transition={{ delay: index * 0.1 }}
-                            className="flex items-center justify-between p-3 bg-white rounded-xl border border-red-50 hover:border-red-200 transition-all duration-300"
+                            className="px-3.5 py-1.5 bg-white rounded-lg border border-red-100 text-sm font-medium text-gray-700"
                           >
-                            <span className="font-medium text-gray-700">
-                              {item.name}
-                            </span>
-                            <ChevronRight className="w-4 h-4 text-red-300" />
-                          </motion.div>
+                            {item.name}
+                          </span>
                         ))}
                       </div>
-                    </motion.div>
+                    </div>
                   )}
 
                   {/* Disease List */}
                   {userInfo?.disease?.length > 0 && (
-                    <motion.div
-                      initial={{ opacity: 0, y: 20 }}
-                      animate={{ opacity: 1, y: 0 }}
-                      transition={{ delay: 0.3 }}
-                      className="bg-gradient-to-br from-blue-50 to-white rounded-2xl p-6 border border-blue-100"
-                    >
-                      <div className="flex items-center justify-between mb-6">
-                        <div>
-                          <h3 className="text-xl font-bold text-gray-800 flex items-center gap-2">
-                            <Heart className="w-5 h-5 text-blue-500" />
-                            Health Conditions
-                          </h3>
-                          <p className="text-gray-500 text-sm mt-1">
-                            Manage your health conditions
-                          </p>
+                    <div className="bg-gradient-to-br from-blue-50 to-white rounded-xl p-5 border border-blue-100">
+                      <div className="flex items-center justify-between mb-3">
+                        <div className="flex items-center gap-2">
+                          <Heart className="w-5 h-5 text-blue-500" />
+                          <h3 className="text-lg font-bold text-gray-800">Health Conditions</h3>
                         </div>
-                        <span className="bg-blue-100 text-blue-600 px-3 py-1 rounded-full text-sm font-medium">
+                        <span className="bg-blue-100 text-blue-600 px-3 py-1 rounded-full text-xs font-medium">
                           {userInfo.disease.length} conditions
                         </span>
                       </div>
-                      <div className="space-y-3">
-                        {userInfo.disease.map((item, index) => (
-                          <motion.div
+                      <div className="flex flex-wrap gap-2 max-h-32 overflow-y-auto">
+                        {userInfo.disease.map((item) => (
+                          <span
                             key={item._id}
-                            initial={{ opacity: 0, x: -20 }}
-                            animate={{ opacity: 1, x: 0 }}
-                            transition={{ delay: index * 0.1 }}
-                            className="flex items-center justify-between p-3 bg-white rounded-xl border border-blue-50 hover:border-blue-200 transition-all duration-300"
+                            className="px-3.5 py-1.5 bg-white rounded-lg border border-blue-100 text-sm font-medium text-gray-700"
                           >
-                            <span className="font-medium text-gray-700">
-                              {item.name}
-                            </span>
-                            <ChevronRight className="w-4 h-4 text-blue-300" />
-                          </motion.div>
+                            {item.name}
+                          </span>
                         ))}
                       </div>
-                    </motion.div>
+                    </div>
                   )}
                 </div>
               </div>

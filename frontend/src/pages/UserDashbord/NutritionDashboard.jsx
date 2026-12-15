@@ -156,7 +156,7 @@ const NutritionDashboard = () => {
 
   if (loading && !dashboardData) {
     return (
-      <div className="min-h-screen bg-gradient-to-br from-[#FBEBEB] to-[#F5D0D0] flex items-center justify-center">
+      <div className="min-h-[80vh] flex items-center justify-center">
         <Loader2 className="w-8 h-8 animate-spin text-[#CB3432]" />
       </div>
     );
@@ -164,7 +164,7 @@ const NutritionDashboard = () => {
 
   if (!dashboardData) {
     return (
-      <div className="min-h-screen bg-gradient-to-br from-[#FBEBEB] to-[#F5D0D0] p-4 md:p-6">
+      <div className="p-2 md:p-4">
         <div className="max-w-7xl mx-auto">
           <div className="bg-white rounded-lg p-12 text-center shadow-md">
             <Activity className="w-16 h-16 mx-auto mb-4 text-gray-400" />
@@ -182,7 +182,7 @@ const NutritionDashboard = () => {
   const today = todayIntake || { totals: {}, targets: {} };
 
   return (
-    <div className="min-h-screen bg-gradient-to-br from-[#FBEBEB] to-[#F5D0D0] p-4 md:p-6">
+    <div className="p-2 md:p-4">
       <div className="max-w-7xl mx-auto">
         {/* Header */}
         <div className="mb-8">

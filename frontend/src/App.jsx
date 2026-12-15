@@ -25,11 +25,13 @@ import DayMealPlan from "./pages/UserDashbord/DayMealPlan";
 import NutritionDashboard from "./pages/UserDashbord/NutritionDashboard";
 import MyPlans from "./pages/UserDashbord/MyPlans";
 import CustomPlanBuilder from "./pages/UserDashbord/CustomPlanBuilder";
+import { ToastProvider } from "./components/ToastContext";
 
 
 function App() {
   return (
-    <BrowserRouter>
+    <ToastProvider>
+      <BrowserRouter>
       <Routes>
         <Route element={<MainLayout />}>
           <Route path="/" element={<Home />} />
@@ -73,6 +75,7 @@ function App() {
         <Route path="/reset-password/:token" element={<ResetPassword />} />
       </Routes>
     </BrowserRouter>
+    </ToastProvider>
   );
 }
 

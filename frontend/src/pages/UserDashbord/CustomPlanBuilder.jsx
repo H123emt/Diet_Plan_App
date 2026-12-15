@@ -2,6 +2,7 @@ import React, { useState, useEffect } from "react";
 import { useNavigate } from "react-router-dom";
 import axios from "axios";
 import { ArrowLeft, Plus, Trash2, Save, Loader2, UtensilsCrossed } from "lucide-react";
+import { useToast } from "../../components/ToastContext";
 
 const DAYS = ["monday", "tuesday", "wednesday", "thursday", "friday", "saturday", "sunday"];
 const MEAL_TYPES = ["breakfast", "lunch", "snack", "dinner"];
@@ -16,6 +17,7 @@ const createEmptyMeals = () => {
 
 const CustomPlanBuilder = () => {
   const navigate = useNavigate();
+  const toast = useToast();
   const [foods, setFoods] = useState([]);
   const [selectedDay, setSelectedDay] = useState("monday");
   const [meals, setMeals] = useState(createEmptyMeals);
@@ -99,11 +101,12 @@ const CustomPlanBuilder = () => {
       );
 
       if (res.data.success) {
+        toast.success("Custom meal plan saved!");
         navigate("/plan/custom", { state: { mealPlan: res.data.data } });
       }
     } catch (err) {
       console.error("Error saving custom plan:", err);
-      alert(err.response?.data?.msg || "Failed to save custom plan");
+      toast.error(err.response?.data?.msg || "Failed to save custom plan");
     } finally {
       setSaving(false);
     }
@@ -129,7 +132,7 @@ const CustomPlanBuilder = () => {
   );
 
   return (
-    <div className="min-h-screen bg-gradient-to-br from-[#FBEBEB] to-[#F5D0D0] p-4 md:p-6">
+    <div className="p-2 md:p-4">
       <div className="max-w-7xl mx-auto">
         <div className="flex flex-wrap items-center justify-between gap-4 mb-6">
           <div>

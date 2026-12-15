@@ -17,11 +17,15 @@ import {
   Clock,
   IndianRupee,
 } from "lucide-react";
+import { useToast } from "../../components/ToastContext";
+import ConfirmModal from "../../components/ConfirmModal";
 
 const DayMealPlan = () => {
   const { planType, day } = useParams();
   const navigate = useNavigate();
   const location = useLocation();
+  const toast = useToast();
+  const [showExitConfirm, setShowExitConfirm] = useState(false);
   const [dayMeals, setDayMeals] = useState(null);
   const [loading, setLoading] = useState(true);
   const [consumedMap, setConsumedMap] = useState({});
@@ -141,9 +145,11 @@ const DayMealPlan = () => {
       );
       if (res.data.success) {
         setConsumedMap((prev) => ({ ...prev, [key]: nextConsumed }));
+        toast.success(nextConsumed ? "Marked as eaten!" : "Removed from eaten");
       }
     } catch (err) {
       console.error("Error recording intake:", err);
+      toast.error("Failed to update meal status");
     } finally {
       setTogglingId(null);
     }
@@ -187,10 +193,11 @@ const DayMealPlan = () => {
       if (res.data.success) {
         setDayMeals(res.data.data);
         setSwapModal({ open: false, mealType: null, oldFood: null });
+        toast.success("Dish swapped successfully!");
       }
     } catch (err) {
       console.error("Error swapping food:", err);
-      alert(err.response?.data?.msg || "Failed to swap dish");
+      toast.error(err.response?.data?.msg || "Failed to swap dish");
     }
   };
 
@@ -254,7 +261,7 @@ const DayMealPlan = () => {
 
   if (loading) {
     return (
-      <div className="min-h-screen bg-gradient-to-br from-[#FBEBEB] to-[#F5D0D0] flex items-center justify-center">
+      <div className="min-h-[80vh] flex items-center justify-center">
         <Loader2 className="w-8 h-8 animate-spin text-[#CB3432]" />
       </div>
     );
@@ -262,7 +269,7 @@ const DayMealPlan = () => {
 
   if (!dayMeals) {
     return (
-      <div className="min-h-screen bg-gradient-to-br from-[#FBEBEB] to-[#F5D0D0] p-4 md:p-6">
+      <div className="p-2 md:p-4">
         <div className="max-w-4xl mx-auto">
           <button
             onClick={() => navigate(`/plan/${planType}`)}
@@ -284,7 +291,7 @@ const DayMealPlan = () => {
   }
 
   return (
-    <div className="min-h-screen bg-gradient-to-br from-[#FBEBEB] to-[#F5D0D0] p-4 md:p-6">
+    <div className="p-2 md:p-4">
       <div className="max-w-6xl mx-auto">
         {/* Header */}
         <div className="mb-8">
@@ -296,11 +303,7 @@ const DayMealPlan = () => {
             Back to Calendar
           </button>
           <button
-            onClick={() => {
-              if (window.confirm("Are you sure you want to exit? You'll return to plan selection.")) {
-                navigate("/plans");
-              }
-            }}
+            onClick={() => setShowExitConfirm(true)}
             className="mb-4 ml-4 text-red-600 hover:text-red-700 transition-colors flex items-center gap-2"
           >
             <X className="w-5 h-5" />
@@ -561,6 +564,18 @@ const DayMealPlan = () => {
           </div>
         </div>
       )}
+
+      <ConfirmModal
+        open={showExitConfirm}
+        title="Exit Meal Plan?"
+        message="You'll return to your meal plans list."
+        confirmLabel="Exit"
+        onConfirm={() => {
+          setShowExitConfirm(false);
+          navigate("/plans");
+        }}
+        onCancel={() => setShowExitConfirm(false)}
+      />
     </div>
   );
 };

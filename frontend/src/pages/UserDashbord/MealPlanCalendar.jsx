@@ -3,11 +3,15 @@ import { useParams, useNavigate, useLocation } from "react-router-dom";
 import axios from "axios";
 import { motion } from "framer-motion";
 import { Calendar, ChevronLeft, ChevronRight, UtensilsCrossed, Loader2, X, Trash2, ShoppingCart, Check } from "lucide-react";
+import { useToast } from "../../components/ToastContext";
+import ConfirmModal from "../../components/ConfirmModal";
 
 const MealPlanCalendar = () => {
   const { planType } = useParams();
   const navigate = useNavigate();
   const location = useLocation();
+  const toast = useToast();
+  const [showExitConfirm, setShowExitConfirm] = useState(false);
   const [mealPlan, setMealPlan] = useState(null);
   const [loading, setLoading] = useState(false);
   const [initialLoaded, setInitialLoaded] = useState(false);
@@ -138,7 +142,7 @@ const MealPlanCalendar = () => {
     try {
       const token = getToken();
       if (!token) {
-        alert("Please login to delete meal plan.");
+        toast.error("Please login to delete meal plan.");
         return;
       }
 
@@ -155,18 +159,16 @@ const MealPlanCalendar = () => {
       if (response.data.success) {
         setMealPlan(null);
         setShowDeleteConfirm(false);
-        alert("Meal plan deleted successfully");
+        toast.success("Meal plan deleted successfully");
       }
     } catch (error) {
       console.error("Error deleting meal plan:", error);
-      alert("Failed to delete meal plan. Please try again.");
+      toast.error("Failed to delete meal plan. Please try again.");
     }
   };
 
   const handleExit = () => {
-    if (window.confirm("Are you sure you want to exit? You'll return to plan selection.")) {
-      navigate("/plans");
-    }
+    setShowExitConfirm(true);
   };
 
   const generateMealPlan = async () => {
@@ -174,7 +176,7 @@ const MealPlanCalendar = () => {
       setGenerating(true);
       const token = getToken();
       if (!token) {
-        alert("Please login to generate meal plan.");
+        toast.error("Please login to generate meal plan.");
         setGenerating(false);
         return;
       }
@@ -197,6 +199,7 @@ const MealPlanCalendar = () => {
 
       if (response.data.success) {
         setMealPlan(response.data.data);
+        toast.success(`${duration.charAt(0).toUpperCase() + duration.slice(1)} meal plan generated!`);
       }
     } catch (error) {
       console.error("Error generating meal plan:", error);
@@ -205,10 +208,10 @@ const MealPlanCalendar = () => {
                           "Failed to generate meal plan. Please try again.";
       
       if (error.response?.status === 401) {
-        alert("Session expired. Please login again.");
+        toast.error("Session expired. Please login again.");
         navigate("/login");
       } else {
-        alert(errorMessage);
+        toast.error(errorMessage);
       }
     } finally {
       setGenerating(false);
@@ -287,14 +290,14 @@ const MealPlanCalendar = () => {
 
   if (!initialLoaded && loading) {
     return (
-      <div className="min-h-screen bg-gradient-to-br from-[#FBEBEB] to-[#F5D0D0] flex items-center justify-center">
+      <div className="min-h-[80vh] flex items-center justify-center">
         <Loader2 className="w-8 h-8 animate-spin text-[#CB3432]" />
       </div>
     );
   }
 
   return (
-    <div className="min-h-screen bg-gradient-to-br from-[#FBEBEB] to-[#F5D0D0] p-4 md:p-6">
+    <div className="p-2 md:p-4">
       <div className="max-w-7xl mx-auto">
         {/* Header */}
         <div className="mb-8">
@@ -614,6 +617,18 @@ const MealPlanCalendar = () => {
           </div>
         )}
       </div>
+
+      <ConfirmModal
+        open={showExitConfirm}
+        title="Exit Meal Plan?"
+        message="You'll return to your meal plans list."
+        confirmLabel="Exit"
+        onConfirm={() => {
+          setShowExitConfirm(false);
+          navigate("/plans");
+        }}
+        onCancel={() => setShowExitConfirm(false)}
+      />
     </div>
   );
 };
