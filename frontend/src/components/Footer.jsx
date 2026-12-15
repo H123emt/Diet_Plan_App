@@ -108,7 +108,7 @@ const Footer = () => {
         <div>
           <h3 className="font-semibold mb-3">Contact Us</h3>
           <p>Email: support@fitdish.com</p>
-          <p>Phone: +91 98765 43210</p>
+          <p>Phone: +91 9658225382</p>
         </div>
       </div>
 
