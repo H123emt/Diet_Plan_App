@@ -6,13 +6,13 @@ import { Calculator, Loader2, Sparkles } from "lucide-react";
 const GuestPreviewCalculator = () => {
   const navigate = useNavigate();
   const [form, setForm] = useState({
-    age: "26",
-    gender: "male",
-    weight: "70",
-    height: "172",
-    activityLevel: "moderate",
-    goal: "normal-diet",
-    foodType: "veg",
+    age: "",
+    gender: "",
+    weight: "",
+    height: "",
+    activityLevel: "",
+    goal: "",
+    foodType: "",
   });
   const [preview, setPreview] = useState(null);
   const [loading, setLoading] = useState(false);
@@ -56,6 +56,9 @@ const GuestPreviewCalculator = () => {
             <label className="block text-xs font-semibold text-gray-700 mb-1">Age</label>
             <input
               type="number"
+              min="1"
+              required
+              placeholder="Enter age"
               value={form.age}
               onChange={(e) => setForm({ ...form, age: e.target.value })}
               className="w-full px-3 py-2 bg-white rounded-lg border border-gray-200 focus:border-[#CB3432] focus:outline-none"
@@ -64,10 +67,12 @@ const GuestPreviewCalculator = () => {
           <div>
             <label className="block text-xs font-semibold text-gray-700 mb-1">Gender</label>
             <select
+              required
               value={form.gender}
               onChange={(e) => setForm({ ...form, gender: e.target.value })}
               className="w-full px-3 py-2 bg-white rounded-lg border border-gray-200"
             >
+              <option value="">Select gender</option>
               <option value="male">Male</option>
               <option value="female">Female</option>
             </select>
@@ -76,6 +81,9 @@ const GuestPreviewCalculator = () => {
             <label className="block text-xs font-semibold text-gray-700 mb-1">Weight (kg)</label>
             <input
               type="number"
+              min="1"
+              required
+              placeholder="Enter weight"
               value={form.weight}
               onChange={(e) => setForm({ ...form, weight: e.target.value })}
               className="w-full px-3 py-2 bg-white rounded-lg border border-gray-200 focus:border-[#CB3432] focus:outline-none"
@@ -85,6 +93,9 @@ const GuestPreviewCalculator = () => {
             <label className="block text-xs font-semibold text-gray-700 mb-1">Height (cm)</label>
             <input
               type="number"
+              min="1"
+              required
+              placeholder="Enter height"
               value={form.height}
               onChange={(e) => setForm({ ...form, height: e.target.value })}
               className="w-full px-3 py-2 bg-white rounded-lg border border-gray-200 focus:border-[#CB3432] focus:outline-none"
@@ -93,10 +104,12 @@ const GuestPreviewCalculator = () => {
           <div>
             <label className="block text-xs font-semibold text-gray-700 mb-1">Activity</label>
             <select
+              required
               value={form.activityLevel}
               onChange={(e) => setForm({ ...form, activityLevel: e.target.value })}
               className="w-full px-3 py-2 bg-white rounded-lg border border-gray-200"
             >
+              <option value="">Select activity</option>
               <option value="sedentary">Sedentary</option>
               <option value="light">Light</option>
               <option value="moderate">Moderate</option>
@@ -106,10 +119,12 @@ const GuestPreviewCalculator = () => {
           <div>
             <label className="block text-xs font-semibold text-gray-700 mb-1">Goal</label>
             <select
+              required
               value={form.goal}
               onChange={(e) => setForm({ ...form, goal: e.target.value })}
               className="w-full px-3 py-2 bg-white rounded-lg border border-gray-200"
             >
+              <option value="">Select goal</option>
               <option value="weight-loss">Weight Loss</option>
               <option value="normal-diet">Maintain Weight</option>
               <option value="weight-gain">Weight Gain</option>
@@ -118,10 +133,12 @@ const GuestPreviewCalculator = () => {
           <div>
             <label className="block text-xs font-semibold text-gray-700 mb-1">Preference</label>
             <select
+              required
               value={form.foodType}
               onChange={(e) => setForm({ ...form, foodType: e.target.value })}
               className="w-full px-3 py-2 bg-white rounded-lg border border-gray-200"
             >
+              <option value="">Select preference</option>
               <option value="veg">Veg</option>
               <option value="eggetarian">Eggetarian</option>
               <option value="non-veg">Non-Veg</option>
